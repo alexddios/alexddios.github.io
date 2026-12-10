@@ -110,9 +110,86 @@
   const year = $('#year');
   if (year) year.textContent = new Date().getFullYear();
 
+  /* ─── Ir a una sección y quedarse ahí ───
+     Si algo cambia de altura mientras se baja (los diagramas, por ejemplo, se pintan
+     cuando se acercan), el destino se movería: durante unos segundos se vuelve a colocar. */
+  let sujeto = null;          // { el, hasta }
+  let recolocando = 0;
+  const margenArriba = () => parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+  function recolocar() {
+    if (!sujeto || performance.now() > sujeto.hasta) { sujeto = null; return; }
+    const top = sujeto.el.getBoundingClientRect().top;
+    const alFinal = window.innerHeight + window.scrollY >= root.scrollHeight - 2;
+    if (Math.abs(top - margenArriba()) > 4 && !(alFinal && top > margenArriba())) {
+      sujeto.el.scrollIntoView({ behavior: 'auto', block: 'start' });
+    }
+  }
+  const alterarse = new ResizeObserver(() => {
+    if (!sujeto) return;
+    clearTimeout(recolocando);
+    recolocando = setTimeout(recolocar, 80);
+  });
+  alterarse.observe(document.body);
+  // Si la persona hace scroll por su cuenta, se deja de sujetar
+  ['wheel', 'touchstart', 'keydown'].forEach((ev) => window.addEventListener(ev, (e) => {
+    if (ev === 'keydown' && !['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) return;
+    sujeto = null;
+  }, { passive: true }));
+  function irA(el, { suave = !reducedMotion, segundos = 3 } = {}) {
+    if (!el) return;
+    sujeto = { el, hasta: performance.now() + segundos * 1000 };
+    el.scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'start' });
+    // Al acabar el scroll se comprueba que ha quedado en su sitio
+    const fin = () => { window.removeEventListener('scrollend', fin); clearTimeout(t); recolocar(); };
+    const t = setTimeout(fin, !suave ? 50 : 'onscrollend' in window ? 3000 : 1200);
+    window.addEventListener('scrollend', fin);
+  }
+  /* Los enlaces a una sección de la misma página usan irA */
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const id = decodeURIComponent(a.getAttribute('href').slice(1));
+    const el = id && document.getElementById(id);
+    if (!el) return;
+    e.preventDefault();
+    history.pushState(null, '', '#' + id);
+    irA(el);
+    // Como hace un enlace normal: el foco pasa a la sección (para el teclado y los lectores de pantalla)
+    if (!el.matches('a, button, input, select, textarea, [tabindex]')) el.setAttribute('tabindex', '-1');
+    el.focus({ preventScroll: true });
+  });
+  /* Al llegar con #seccion en la dirección, también se sujeta mientras se pinta la página */
+  if (location.hash.length > 1) {
+    const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (el) window.addEventListener('load', () => irA(el, { suave: false, segundos: 6 }), { once: true });
+  }
+
+  /* ─── Transición entre páginas ───
+     Con View Transitions (CSS: @view-transition) el título de la tarjeta se convierte en el
+     título de la página del proyecto, y al volver, al revés. Si el navegador no las tiene, no pasa nada. */
+  const titulo = (h) => {
+    $$('.card h3').forEach((x) => { x.style.viewTransitionName = ''; });   // el nombre tiene que ser único
+    if (h) h.style.viewTransitionName = 'titulo';
+  };
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a.card-open');
+    if (a) titulo(a.closest('h3'));
+  });
+  window.addEventListener('pageshow', () => titulo(null));
+  window.addEventListener('pagereveal', (e) => {
+    const desde = window.navigation && navigation.activation && navigation.activation.from;
+    if (!e.viewTransition || !desde) return;
+    // Volviendo de un proyecto a la portada: su tarjeta recibe el título
+    const ruta = new URL(desde.url).pathname;
+    const a = $$('a.card-open').find((x) => new URL(x.href).pathname === ruta);
+    if (!a) return;
+    titulo(a.closest('h3'));
+    e.viewTransition.finished.finally(() => titulo(null));
+  });
+
   /* Utilidades para los demás scripts */
   window.Portfolio = {
-    $, $$, esc, reducedMotion, finePointer, esOscuro,
+    $, $$, esc, reducedMotion, finePointer, esOscuro, irA,
     reveal(el) { el.classList.add('reveal'); revealObs.observe(el); },
     /* Color de una variable CSS del tema actual (para pintar en canvas) */
     color(nombre) { return getComputedStyle(root).getPropertyValue(nombre).trim(); }

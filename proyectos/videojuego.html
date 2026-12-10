@@ -6,7 +6,28 @@
   <title>Videojuego de naves — Álex De Dios</title>
   <meta name="description" content="Juego de naves en Java Swing (en desarrollo): física MRUA, un hilo por objeto, torpedos y arquitectura MVP. Se puede jugar en el navegador." />
   <meta name="theme-color" content="#0d0f12" />
+  <!-- seo -->
+  <link rel="canonical" href="https://alexddios.github.io/proyectos/videojuego" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Álex De Dios" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:title" content="Videojuego de naves — Álex De Dios" />
+  <meta property="og:description" content="Juego de naves en Java Swing (en desarrollo): física MRUA, un hilo por objeto, torpedos y arquitectura MVP. Se puede jugar en el navegador." />
+  <meta property="og:url" content="https://alexddios.github.io/proyectos/videojuego" />
+  <meta property="og:image" content="https://alexddios.github.io/assets/og/videojuego.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Videojuego de naves — Álex De Dios" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Videojuego de naves — Álex De Dios" />
+  <meta name="twitter:description" content="Juego de naves en Java Swing (en desarrollo): física MRUA, un hilo por objeto, torpedos y arquitectura MVP. Se puede jugar en el navegador." />
+  <meta name="twitter:image" content="https://alexddios.github.io/assets/og/videojuego.jpg" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "Videojuego de naves", "description": "Juego de naves en Java Swing (en desarrollo): física MRUA, un hilo por objeto, torpedos y arquitectura MVP. Se puede jugar en el navegador.", "url": "https://alexddios.github.io/proyectos/videojuego", "image": "https://alexddios.github.io/assets/og/videojuego.jpg", "codeRepository": "https://github.com/alexddios/DAM/tree/main/Segundo%20curso/Introduccion%20a%20los%20videojuegos/AnimacionesSprites/Videojuego", "programmingLanguage": "Java", "inLanguage": "es", "author": {"@type": "Person", "name": "Álex De Dios", "url": "https://alexddios.github.io/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://alexddios.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Proyectos", "item": "https://alexddios.github.io/#proyectos"}, {"@type": "ListItem", "position": 3, "name": "Videojuego de naves", "item": "https://alexddios.github.io/proyectos/videojuego"}]}</script>
+  <!-- /seo -->
   <link rel="icon" href="../icon.svg" type="image/svg+xml" />
+  <link rel="alternate icon" href="../favicon.ico" />
+  <link rel="apple-touch-icon" href="../icon.png" />
   <script>
     (function () {
       var t = localStorage.getItem('tema');
@@ -192,9 +213,9 @@
       <h2 id="arquitectura">Arquitectura MVP</h2>
       <p>La idea que sigue todo el proyecto: <strong>el modelo solo maneja números; las imágenes solo existen en la vista.</strong></p>
       <div class="mvp">
-        <div class="mvp-box"><h4>Modelo</h4><p>Posiciones, velocidades, ángulos y tamaños. De cada objeto solo guarda el <em>id</em> de su imagen.</p></div>
-        <div class="mvp-box"><h4>Presentador</h4><p>Crea la nave y los meteoritos, traduce las teclas en órdenes y pasa a la vista un <code>DinamicObjectDTO</code> por objeto.</p></div>
-        <div class="mvp-box"><h4>Vista</h4><p>Carga las imágenes del <code>Catalogo</code>, escucha el teclado y repinta el lienzo con doble buffer.</p></div>
+        <div class="mvp-box"><h3 data-toc="no">Modelo</h3><p>Posiciones, velocidades, ángulos y tamaños. De cada objeto solo guarda el <em>id</em> de su imagen.</p></div>
+        <div class="mvp-box"><h3 data-toc="no">Presentador</h3><p>Crea la nave y los meteoritos, traduce las teclas en órdenes y pasa a la vista un <code>DinamicObjectDTO</code> por objeto.</p></div>
+        <div class="mvp-box"><h3 data-toc="no">Vista</h3><p>Carga las imágenes del <code>Catalogo</code>, escucha el teclado y repinta el lienzo con doble buffer.</p></div>
       </div>
 
       <pre class="ascii">Videojuego/src/
@@ -436,7 +457,7 @@ java -cp out Main
 
 <footer class="footer">
   <div class="container footer-inner">
-    <p><strong>Álex De Dios</strong> · © <span id="year">2026</span> · Hecho a mano con HTML, CSS y JS.</p>
+    <p><strong>Álex De Dios</strong> · © <span id="year">2026</span> · Hecho a mano con HTML, CSS y JS. · <a class="footer-legal" href="../terminos.html">Términos y privacidad</a></p>
     <a href="../" class="to-top">volver al portfolio <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
   </div>
 </footer>
@@ -445,5 +466,6 @@ java -cp out Main
 <script src="../js/proyectos.js"></script>
 <script src="../js/doc.js"></script>
 <script src="../js/sims/videojuego.js"></script>
+<script src="../js/terminal.js"></script>
 </body>
 </html>

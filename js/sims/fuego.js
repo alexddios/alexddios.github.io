@@ -160,11 +160,22 @@
   function aplicarPaleta(p) {
     paleta = p;
     repintar = true;
-    const [r, g, b] = p.acento;
+    const [r, g, b] = legible(p.acento);
     sim.style.setProperty('--c', `rgb(${r},${g},${b})`);
     sim.style.setProperty('--c-soft', `rgba(${r},${g},${b},.14)`);
     $$('[data-cfg]').forEach(window.Portfolio.pintarRango);
   }
+  // En el tema claro, un amarillo o un cian puros no se leen sobre el fondo:
+  // se oscurecen hasta que su luminancia es baja (contraste de 4,5:1 o más con los paneles claros)
+  function legible([r, g, b]) {
+    if (window.Portfolio.esOscuro()) return [r, g, b];
+    const canal = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+    const luz = ([x, y, z]) => 0.2126 * canal(x) + 0.7152 * canal(y) + 0.0722 * canal(z);
+    let c = [r, g, b];
+    for (let k = 1; luz(c) > 0.13 && k > 0.05; ) { k -= 0.04; c = [r * k, g * k, b * k].map(Math.round); }
+    return c;
+  }
+  document.addEventListener('temacambiado', () => aplicarPaleta(paleta));
   const selPaleta = $('#f-paleta');
   selPaleta.addEventListener('change', () => {
     aplicarPaleta(PALETAS[selPaleta.value]);

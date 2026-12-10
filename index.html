@@ -6,10 +6,24 @@
   <title>Álex De Dios — Desarrollador DAM</title>
   <meta name="description" content="Portfolio de Álex De Dios, estudiante de 2.º de DAM. Proyectos en Java de concurrencia, sockets y videojuegos, con simulaciones en el navegador." />
   <meta name="theme-color" content="#0d0f12" />
-  <meta property="og:title" content="Álex De Dios — Desarrollador DAM" />
-  <meta property="og:description" content="Proyectos en Java, bases de datos, concurrencia y videojuegos." />
+  <!-- seo -->
+  <link rel="canonical" href="https://alexddios.github.io/" />
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Álex De Dios" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:title" content="Álex De Dios — Desarrollador DAM" />
+  <meta property="og:description" content="Portfolio de Álex De Dios, estudiante de 2.º de DAM. Proyectos en Java de concurrencia, sockets y videojuegos, con simulaciones en el navegador." />
   <meta property="og:url" content="https://alexddios.github.io/" />
+  <meta property="og:image" content="https://alexddios.github.io/assets/og/portada.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Álex De Dios — Desarrollador DAM" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Álex De Dios — Desarrollador DAM" />
+  <meta name="twitter:description" content="Portfolio de Álex De Dios, estudiante de 2.º de DAM. Proyectos en Java de concurrencia, sockets y videojuegos, con simulaciones en el navegador." />
+  <meta name="twitter:image" content="https://alexddios.github.io/assets/og/portada.jpg" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Álex De Dios", "url": "https://alexddios.github.io/", "image": "https://alexddios.github.io/icon.png", "jobTitle": "Estudiante de Desarrollo de Aplicaciones Multiplataforma (DAM)", "sameAs": ["https://github.com/alexddios", "https://www.linkedin.com/in/alex-de-dios-pallicer-ab44a5409/"], "knowsAbout": ["Java", "Concurrencia", "Sockets TCP", "Swing", "Desarrollo de videojuegos", "Bases de datos"]}</script>
+  <!-- /seo -->
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="alternate icon" href="favicon.ico" />
   <link rel="apple-touch-icon" href="icon.png" />
@@ -390,6 +404,14 @@
           <label for="mensaje">mensaje</label>
           <textarea id="mensaje" name="mensaje" rows="5" placeholder="Cuéntame sobre la oportunidad o el proyecto…" required></textarea>
         </div>
+        <label class="check-legal">
+          <input type="checkbox" id="acepto" required />
+          <span>He leído y acepto los <a href="terminos.html">términos y la política de privacidad</a>.</span>
+        </label>
+        <p class="form-legal">
+          Responsable: Álex De Dios. Finalidad: responder a tu mensaje. Tus datos pasan por Formspree (EE. UU.), que me los reenvía por correo.
+          Puedes pedirme que los consulte, corrija o borre cuando quieras. <a href="terminos.html#privacidad">Más información</a>.
+        </p>
         <button type="submit" class="btn btn-primary btn-block" id="submit-btn">
           <i class="ti ti-send" aria-hidden="true"></i> <span>Enviar mensaje</span>
         </button>
@@ -403,7 +425,7 @@
 
 <footer class="footer">
   <div class="container footer-inner">
-    <p><strong>Álex De Dios</strong> · © <span id="year">2026</span> · Hecho a mano con HTML, CSS y JS.</p>
+    <p><strong>Álex De Dios</strong> · © <span id="year">2026</span> · Hecho a mano con HTML, CSS y JS. · <a class="footer-legal" href="terminos.html">Términos y privacidad</a></p>
     <a href="#inicio" class="to-top">volver arriba <i class="ti ti-arrow-up" aria-hidden="true"></i></a>
   </div>
 </footer>
@@ -411,5 +433,6 @@
 <script src="js/base.js"></script>
 <script src="js/proyectos.js"></script>
 <script src="js/home.js"></script>
+<script src="js/terminal.js"></script>
 </body>
 </html>

@@ -6,7 +6,28 @@
   <title>Fire Animation — Álex De Dios</title>
   <meta name="description" content="Fuego procedural en Java Swing con MVP y dos hilos: una matriz de 320 × 200 temperaturas. Simulación con el mismo algoritmo en el navegador." />
   <meta name="theme-color" content="#0d0f12" />
+  <!-- seo -->
+  <link rel="canonical" href="https://alexddios.github.io/proyectos/fuego" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Álex De Dios" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:title" content="Fire Animation — Álex De Dios" />
+  <meta property="og:description" content="Fuego procedural en Java Swing con MVP y dos hilos: una matriz de 320 × 200 temperaturas. Simulación con el mismo algoritmo en el navegador." />
+  <meta property="og:url" content="https://alexddios.github.io/proyectos/fuego" />
+  <meta property="og:image" content="https://alexddios.github.io/assets/og/fuego.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Fire Animation — Álex De Dios" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Fire Animation — Álex De Dios" />
+  <meta name="twitter:description" content="Fuego procedural en Java Swing con MVP y dos hilos: una matriz de 320 × 200 temperaturas. Simulación con el mismo algoritmo en el navegador." />
+  <meta name="twitter:image" content="https://alexddios.github.io/assets/og/fuego.jpg" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "Fire Animation", "description": "Fuego procedural en Java Swing con MVP y dos hilos: una matriz de 320 × 200 temperaturas. Simulación con el mismo algoritmo en el navegador.", "url": "https://alexddios.github.io/proyectos/fuego", "image": "https://alexddios.github.io/assets/og/fuego.jpg", "codeRepository": "https://github.com/alexddios/DAM/tree/main/Segundo%20curso/MisProyectos/e01-basic-fire-anim", "programmingLanguage": "Java", "inLanguage": "es", "author": {"@type": "Person", "name": "Álex De Dios", "url": "https://alexddios.github.io/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://alexddios.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Proyectos", "item": "https://alexddios.github.io/#proyectos"}, {"@type": "ListItem", "position": 3, "name": "Fire Animation", "item": "https://alexddios.github.io/proyectos/fuego"}]}</script>
+  <!-- /seo -->
   <link rel="icon" href="../icon.svg" type="image/svg+xml" />
+  <link rel="alternate icon" href="../favicon.ico" />
+  <link rel="apple-touch-icon" href="../icon.png" />
   <script>
     (function () {
       var t = localStorage.getItem('tema');
@@ -236,9 +257,9 @@ canal = round(from.canal + (to.canal - from.canal) * ratio)</pre>
 
       <h2 id="arquitectura">Arquitectura MVP</h2>
       <div class="mvp">
-        <div class="mvp-box"><h4>Modelo</h4><p>Simula el fuego, guarda el estado y cuenta los pasos. Solo números: no sabe nada de colores ni de Swing. Da <strong>copias</strong> de sus datos.</p></div>
-        <div class="mvp-box"><h4>Presentador</h4><p>Hace de intermediario. Recibe las órdenes de la vista, <strong>valida</strong> la configuración y se la pasa al modelo, o pide a la vista que muestre un error.</p></div>
-        <div class="mvp-box"><h4>Vista</h4><p>Monta la ventana, convierte temperaturas en imagen con <code>Render</code> y <code>Palette</code>, la repinta y refresca el panel de datos.</p></div>
+        <div class="mvp-box"><h3 data-toc="no">Modelo</h3><p>Simula el fuego, guarda el estado y cuenta los pasos. Solo números: no sabe nada de colores ni de Swing. Da <strong>copias</strong> de sus datos.</p></div>
+        <div class="mvp-box"><h3 data-toc="no">Presentador</h3><p>Hace de intermediario. Recibe las órdenes de la vista, <strong>valida</strong> la configuración y se la pasa al modelo, o pide a la vista que muestre un error.</p></div>
+        <div class="mvp-box"><h3 data-toc="no">Vista</h3><p>Monta la ventana, convierte temperaturas en imagen con <code>Render</code> y <code>Palette</code>, la repinta y refresca el panel de datos.</p></div>
       </div>
       <p>La vista y el modelo <strong>nunca se comunican directamente</strong>. <code>Estado</code> (enum) y <code>Config</code> (record con los límites de cada parámetro) son tipos de datos que usan las tres capas para hablar entre ellas.</p>
       <div class="diagram">
@@ -357,7 +378,7 @@ java -cp out Main
 
 <footer class="footer">
   <div class="container footer-inner">
-    <p><strong>Álex De Dios</strong> · © <span id="year">2026</span> · Hecho a mano con HTML, CSS y JS.</p>
+    <p><strong>Álex De Dios</strong> · © <span id="year">2026</span> · Hecho a mano con HTML, CSS y JS. · <a class="footer-legal" href="../terminos.html">Términos y privacidad</a></p>
     <a href="../" class="to-top">volver al portfolio <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
   </div>
 </footer>
@@ -366,5 +387,6 @@ java -cp out Main
 <script src="../js/proyectos.js"></script>
 <script src="../js/doc.js"></script>
 <script src="../js/sims/fuego.js"></script>
+<script src="../js/terminal.js"></script>
 </body>
 </html>
