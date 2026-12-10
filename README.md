@@ -10,14 +10,14 @@ Portfolio de **Álex De Dios**, estudiante de 2.º de Desarrollo de Aplicaciones
 
 Seis proyectos en Java. Cada uno tiene su página con la documentación y una **simulación en el navegador** que reproduce la misma lógica que el programa original:
 
-| Proyecto | Qué se puede probar |
-| --- | --- |
-| [Videojuego de naves](https://alexddios.github.io/proyectos/videojuego) *(en desarrollo)* | Física MRUA con un hilo por objeto, torpedos y las constantes del juego en directo |
-| [Animaciones con sprites](https://alexddios.github.io/proyectos/animaciones) | Diez animaciones con su propio hilo y un inspector del recorte de la hoja de sprites |
-| [Fire Animation](https://alexddios.github.io/proyectos/fuego) | El fuego de 320 × 200 celdas con paletas, velocidad y modo pintar |
-| [Productor-Consumidor](https://alexddios.github.io/proyectos/productor-consumidor) | `wait`/`notifyAll`, `sleep` o sin sincronizar, con las pruebas de la documentación |
-| [Servidor de puntuaciones](https://alexddios.github.io/proyectos/servidor-puntuaciones) | Servidor secuencial o multihilo con tres clientes y el protocolo línea a línea |
-| [Suma de matrices con hilos](https://alexddios.github.io/proyectos/suma-matrices) | Un hilo por fila, `start()` y `join()`, con un diagrama temporal |
+| Proyecto | Qué se puede probar | Código |
+| --- | --- | --- |
+| [Videojuego de naves](https://alexddios.github.io/proyectos/videojuego) *(en desarrollo)* | Física MRUA con un hilo por objeto, torpedos y las constantes del juego en directo | [vj02-spaceship-game](https://github.com/alexddios/vj02-spaceship-game) |
+| [Animaciones con sprites](https://alexddios.github.io/proyectos/animaciones) | Diez animaciones con su propio hilo y un inspector del recorte de la hoja de sprites | [vj01-sprite-animations](https://github.com/alexddios/vj01-sprite-animations) |
+| [Fire Animation](https://alexddios.github.io/proyectos/fuego) | El fuego de 320 × 200 celdas con paletas, velocidad y modo pintar | [e01-basic-fire-anim](https://github.com/alexddios/e01-basic-fire-anim) |
+| [Productor-Consumidor](https://alexddios.github.io/proyectos/productor-consumidor) | `wait`/`notifyAll`, `sleep` o sin sincronizar, con las pruebas de la documentación | [e02-basic-producer-consumer](https://github.com/alexddios/e02-basic-producer-consumer) |
+| [Servidor de puntuaciones](https://alexddios.github.io/proyectos/servidor-puntuaciones) | Servidor secuencial o multihilo con tres clientes y el protocolo línea a línea | [e03-basic-score-server](https://github.com/alexddios/e03-basic-score-server) |
+| [Suma de matrices con hilos](https://alexddios.github.io/proyectos/suma-matrices) | Un hilo por fila, `start()` y `join()`, con un diagrama temporal | [tst-matrix-threads](https://github.com/alexddios/tst-matrix-threads) |
 
 Además:
 
@@ -70,4 +70,4 @@ y abrir <http://localhost:8000>.
 
 ## Código de los proyectos
 
-El código Java de cada proyecto está en el repositorio [alexddios/DAM](https://github.com/alexddios/DAM).
+Cada proyecto tiene su propio repositorio, enlazado en la tabla de arriba, con el código Java, un README y su documentación completa en `docs/`. El repositorio [alexddios/DAM](https://github.com/alexddios/DAM) reúne todo el curso.

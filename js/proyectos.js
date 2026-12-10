@@ -14,11 +14,11 @@
    resumen     texto corto de la tarjeta
    etiquetas   tecnologías
    pagina      ruta de su página
-   repo        carpeta del código en GitHub
+   repo        repositorio del proyecto en GitHub
    ═══════════════════════════════════════════════ */
 
 (() => {
-  const REPO = 'https://github.com/alexddios/DAM/tree/main/Segundo%20curso/';
+  const REPO = 'https://github.com/alexddios/';
 
   window.PROYECTOS = [
     {
@@ -34,7 +34,7 @@
       resumen: 'Juego en desarrollo. De momento: nave con giro, empuje e inercia que dispara torpedos, y naves que vuelan solas. Cada objeto se mueve en su propio hilo con física MRUA. Lo que hay ya se puede probar aquí.',
       etiquetas: ['Java SE', 'Hilos', 'MRUA', 'Herencia', 'MVP'],
       pagina: 'proyectos/videojuego.html',
-      repo: REPO + 'Introduccion%20a%20los%20videojuegos/AnimacionesSprites/Videojuego'
+      repo: REPO + 'vj02-spaceship-game'
     },
     {
       id: 'animaciones',
@@ -48,7 +48,7 @@
       resumen: 'Diez animaciones de hojas de sprites en una rejilla de 5 × 2, cada una con su propio hilo y su ritmo. El modelo solo maneja números; las imágenes viven en la vista.',
       etiquetas: ['Java SE', 'Sprites', 'Hilos', 'Doble buffer', 'MVP'],
       pagina: 'proyectos/animaciones.html',
-      repo: REPO + 'Introduccion%20a%20los%20videojuegos/AnimacionesSprites/Animaciones'
+      repo: REPO + 'vj01-sprite-animations'
     },
     {
       id: 'fuego',
@@ -61,7 +61,7 @@
       resumen: 'El clásico fuego de la demoscene sobre una matriz de 320 × 200, con un hilo que calcula y otro que pinta. Tiene paletas, control de velocidad y un modo para pintar con el ratón.',
       etiquetas: ['Java SE', 'Hilos', 'synchronized', 'Swing', 'MVP'],
       pagina: 'proyectos/fuego.html',
-      repo: REPO + 'MisProyectos/e01-basic-fire-anim'
+      repo: REPO + 'e01-basic-fire-anim'
     },
     {
       id: 'productor',
@@ -74,7 +74,7 @@
       resumen: 'Productores y consumidores sobre recursos compartidos con tres modos: wait/notifyAll, sleep y sin sincronizar, para ver las condiciones de carrera en directo.',
       etiquetas: ['Java SE', 'wait/notifyAll', 'volatile', 'Swing', 'MVP'],
       pagina: 'proyectos/productor-consumidor.html',
-      repo: REPO + 'MisProyectos/e02-basic-producer-consumer'
+      repo: REPO + 'e02-basic-producer-consumer'
     },
     {
       id: 'puntuaciones',
@@ -87,7 +87,7 @@
       resumen: 'Ranking de las 10 mejores puntuaciones en red, con protocolo de texto propio. Un servidor secuencial y otro multihilo para comparar cómo atienden a varios clientes.',
       etiquetas: ['Java SE', 'Sockets TCP', 'Hilos', 'Swing', 'MVP'],
       pagina: 'proyectos/servidor-puntuaciones.html',
-      repo: REPO + 'MisProyectos/e03-basic-score-server'
+      repo: REPO + 'e03-basic-score-server'
     },
     {
       id: 'matrices',
@@ -100,7 +100,7 @@
       resumen: 'Suma dos matrices lanzando un hilo por fila y esperando a todos con join(). Ejercicio corto sobre repartir trabajo sin necesidad de sincronizar.',
       etiquetas: ['Java SE', 'Runnable', 'Thread', 'join()'],
       pagina: 'proyectos/suma-matrices.html',
-      repo: REPO + 'MisProyectos/tst-matrix-threads'
+      repo: REPO + 'tst-matrix-threads'
     }
   ];
 })();
