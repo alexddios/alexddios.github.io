@@ -78,7 +78,7 @@ Los proyectos y los textos de la portada (disponibilidad, Sobre mí, Stack, Tray
 2. La primera vez, instalar la aplicación de Pages CMS en GitHub y darle acceso a este repositorio.
 3. Abrir el repositorio, cambiar lo que haga falta en **Proyectos** o **Portada** y guardar.
 
-Al guardar, Pages CMS hace un commit en `main` con el JSON de `data/`. La Action **Generar contenido** ejecuta `herramientas/generar.py`, que reescribe `js/proyectos.js` y las partes de `index.html` que están entre las marcas `<!-- datos:… -->` y `<!-- /datos:… -->`, sube el resultado y vuelve a publicar la web. En uno o dos minutos se ve el cambio.
+Al guardar, Pages CMS hace un commit en `main` con el JSON de `data/`. La Action **Generar contenido** ejecuta `herramientas/generar.py`, que reescribe `js/proyectos.js` y las partes de `index.html` que están entre las marcas `<!-- datos:… -->` y `<!-- /datos:… -->`, sube el resultado, y ese commit vuelve a publicar la web. En uno o dos minutos se ve el cambio.
 
 Sin el panel también vale: editar `data/*.json` y ejecutar `python3 herramientas/generar.py` (o subirlo y que lo haga la Action). **No hay que editar a mano** `js/proyectos.js` ni lo que hay entre las marcas de `index.html`, porque se sobrescribe.
 
