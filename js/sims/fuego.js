@@ -16,7 +16,10 @@
 
   /* ─── Fire ─── */
   const W = 320, H = 200;
-  canvas.width = W; canvas.height = H;
+  // "Ocultas las líneas de la base": las 3 últimas filas se calculan pero no se pintan,
+  // porque ahí están los puntos fríos recién puestos y se verían como una línea de puntos negros
+  const OCULTAS = 3, VISIBLES = H - OCULTAS;
+  canvas.width = W; canvas.height = VISIBLES;
   let temps = new Uint8Array(W * H);          // temperatures[y][x] → temps[y * W + x]
   const cfg = { chispas: 40, puntosFrios: 30, enfriamiento: 1, velocidad: 30 };
   const azar = (n) => Math.floor(Math.random() * n);
@@ -90,7 +93,7 @@
   let paleta = PALETAS.clasica;
 
   /* ─── Render + Viewer ─── */
-  const imagen = ctx.createImageData(W, H);
+  const imagen = ctx.createImageData(W, VISIBLES);   // solo las filas visibles
   const pixeles = new Uint32Array(imagen.data.buffer);
   let repintar = true;
   let ultimosPasos = -1;
@@ -215,7 +218,7 @@
     const r = canvas.getBoundingClientRect();
     return {
       x: Math.floor((e.clientX - r.left) / (r.width / W)),
-      y: Math.floor((e.clientY - r.top) / (r.height / H))
+      y: Math.floor((e.clientY - r.top) / (r.height / VISIBLES))
     };
   }
   let pintando = false;
@@ -242,10 +245,6 @@
     if (x < 0 || y < 0 || x >= W || y >= H) return;
     const t = (cx, cy) => temps[cy * W + Math.min(Math.max(cx, 0), W - 1)];
     const out = $('#f-sonda');
-    if (y === H - 1) {
-      out.innerHTML = `celda (${x}, ${y}) = <span class="l-out">${t(x, y)}</span>\n<span class="l-dim">// última fila: aquí nacen las chispas (255) y los puntos fríos (0)</span>`;
-      return;
-    }
     const a = t(x, y), l = t(x - 1, y + 1), c = t(x, y + 1), r = t(x + 1, y + 1);
     const media = Math.floor((a + l + c + r) / 4);
     out.innerHTML =
