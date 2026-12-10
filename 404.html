@@ -1,98 +1,49 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-  <title>En construcción — Álex De Dios</title>
-
+  <title>Página no encontrada — Álex De Dios</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <script>
+    (function () {
+      var t = localStorage.getItem('tema');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-
-  <link rel="stylesheet" href="css/style.css" />
-
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .nf { min-height: 100svh; display: grid; place-items: center; padding: 2rem var(--pad); }
+    .nf-inner { max-width: 640px; }
+    .nf-code { font-family: var(--f-display); font-weight: 700; font-size: clamp(6rem, 24vw, 12rem); line-height: .85; letter-spacing: -.05em; }
+    .nf-code span { color: transparent; -webkit-text-stroke: 1.5px var(--text); }
+    .nf .terminal-line { margin: 1.5rem 0 1rem; color: var(--text-soft); }
+    .nf .t-err { color: var(--ros); }
+  </style>
 </head>
 <body>
-
-<div class="dot-bg"></div>
-
-<main class="construction-page">
-  <section class="construction-section">
-    <div class="construction-content">
-      <div class="hero-badge">
-        <div class="badge-dot"></div>
-        Página en desarrollo
-      </div>
-
-      <p class="hero-greeting">// Portfolio de <span>Álex De Dios</span></p>
-
-      <h1 class="hero-name">
-        En<br />
-        construcción
-      </h1>
-
-      <p class="hero-role">
-        Estoy preparando esta sección<span class="cursor"></span>
-      </p>
-
-      <p class="hero-desc">
-        Esta página todavía no está disponible, pero estoy trabajando en ella para dejarla bien organizada,
-        responsive y con el mismo estilo que el resto del portfolio.
-      </p>
-
-      <div class="hero-btns">
-        <a href="index.html" class="btn-primary">
-          <i class="ti ti-arrow-left"></i>
-          Volver al inicio
-        </a>
-
-        <a href="mailto:alexdediospallicer@gmail.com" class="btn-ghost">
-          <i class="ti ti-mail"></i>
-          Contactar
-        </a>
-      </div>
-
-      <div class="hero-socials">
-        <a href="https://github.com/Zafiro2004" target="_blank" rel="noopener" aria-label="GitHub">
-          <i class="ti ti-brand-github"></i>
-        </a>
-        <a href="https://www.linkedin.com/in/alex-de-dios-pallicer-ab44a5409/?isSelfProfile=true" target="_blank" rel="noopener" aria-label="LinkedIn">
-          <i class="ti ti-brand-linkedin"></i>
-        </a>
-        <a href="mailto:alexdediospallicer@gmail.com" aria-label="Email">
-          <i class="ti ti-mail"></i>
-        </a>
-        <div class="social-divider"></div>
-        <span style="font-family:var(--font-mono);font-size:11px;color:var(--muted)">Página temporal · DAM</span>
-      </div>
+<div class="grid-bg" aria-hidden="true"></div>
+<main class="nf">
+  <div class="nf-inner">
+    <p class="nf-code">4<span>0</span>4<span style="color:var(--acc);-webkit-text-stroke:0">.</span></p>
+    <p class="terminal-line">
+      <span class="t-user">alex@dam</span><span class="t-sep">:</span><span class="t-path">~</span><span class="t-sep">$</span>
+      <span class="t-typed">cd esta-pagina</span>
+    </p>
+    <p class="terminal-line" style="margin-top:0">
+      <span class="t-err">bash: no existe el fichero o el directorio</span><span class="t-caret" aria-hidden="true"></span>
+    </p>
+    <p class="hero-desc">La página que buscas no existe o ha cambiado de sitio. Puedes volver al inicio o escribirme directamente.</p>
+    <div class="hero-cta">
+      <a href="/" class="btn btn-primary"><i class="ti ti-arrow-left" aria-hidden="true"></i> Volver al inicio</a>
+      <a href="/#contacto" class="btn btn-ghost"><i class="ti ti-mail" aria-hidden="true"></i> Contacto</a>
     </div>
-
-    <div class="hero-code construction-code" aria-hidden="true">
-      <div class="code-topbar">
-        <div class="code-dot" style="background:#ef4444"></div>
-        <div class="code-dot" style="background:#f59e0b"></div>
-        <div class="code-dot" style="background:#22c55e"></div>
-        <span class="code-filename">Estado.java</span>
-      </div>
-
-      <div class="code-body">
-        <div><span class="ln">1</span><span class="cm">// Página temporal</span></div>
-        <div><span class="ln">2</span><span class="kw">public class</span> <span class="cls">Construccion</span> {</div>
-        <div><span class="ln">3</span></div>
-        <div><span class="ln">4</span>&nbsp;&nbsp;<span class="kw">private</span> String estado <span class="op">=</span> <span class="str">"En construcción"</span>;</div>
-        <div><span class="ln">5</span>&nbsp;&nbsp;<span class="kw">private boolean</span> disponible <span class="op">=</span> <span class="num">false</span>;</div>
-        <div><span class="ln">6</span>&nbsp;&nbsp;<span class="kw">private</span> String mensaje <span class="op">=</span> <span class="str">"Vuelve pronto"</span>;</div>
-        <div><span class="ln">7</span></div>
-        <div><span class="ln">8</span>&nbsp;&nbsp;<span class="kw">public</span> String <span class="fn">getProgreso</span>() {</div>
-        <div><span class="ln">9</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> <span class="str">"Compilando ideas..."</span>;</div>
-        <div><span class="ln">10</span>&nbsp;&nbsp;}</div>
-        <div><span class="ln">11</span>}</div>
-      </div>
-    </div>
-  </section>
+  </div>
 </main>
-
 </body>
 </html>

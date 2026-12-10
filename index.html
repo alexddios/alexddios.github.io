@@ -1,625 +1,423 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Álex De Dios — Desarrollador DAM</title>
+  <meta name="description" content="Portfolio de Álex De Dios, estudiante de 2.º de DAM. Proyectos en Java, bases de datos, concurrencia y videojuegos." />
+  <meta name="theme-color" content="#0d0f12" />
+  <meta property="og:title" content="Álex De Dios — Desarrollador DAM" />
+  <meta property="og:description" content="Proyectos en Java, bases de datos, concurrencia y videojuegos." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://alexddios.github.io/" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="alternate icon" href="favicon.ico" />
+  <link rel="apple-touch-icon" href="icon.png" />
+
+  <script>
+    /* Tema guardado antes de pintar, para que no parpadee */
+    (function () {
+      var t = localStorage.getItem('tema');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      document.documentElement.classList.add('js');
+    })();
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
-
-  <!-- Tabler Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
 
-<div class="dot-bg"></div>
+<a class="skip" href="#main">Saltar al contenido</a>
+<div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+<div class="grid-bg" aria-hidden="true"></div>
 
-<!-- NAV -->
-<nav id="navbar">
-  <a href="#hero" class="nav-logo">alex<span class="acc">.deDios</span><span style="color:var(--acc);animation:blink 0.9s step-end infinite">_</span></a>
-  <ul class="nav-links">
-    <li><a href="#sobre">Sobre mí</a></li>
-    <li><a href="#habilidades">Habilidades</a></li>
-    <li><a href="#proyectos">Proyectos</a></li>
-    <li><a href="#formacion">Formación</a></li>
-    <li><a href="#contacto">Contacto</a></li>
-  </ul>
-  <a href="CurrículumVitae.pdf" class="nav-cta" download>Descargar CV</a>
-  <div class="hamburger" id="hamburger">
-    <span></span><span></span><span></span>
+<!-- ───────── NAVEGACIÓN ───────── -->
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="#inicio" class="logo" aria-label="Inicio">
+      <span class="logo-prompt">~/</span>alex<span class="logo-dot">.</span>deDios<span class="logo-cursor" aria-hidden="true">_</span>
+    </a>
+
+    <nav aria-label="Secciones">
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#sobre"><span class="n">01</span>Sobre mí</a></li>
+        <li><a href="#proyectos"><span class="n">02</span>Proyectos</a></li>
+        <li><a href="#stack"><span class="n">03</span>Stack</a></li>
+        <li><a href="#trayectoria"><span class="n">04</span>Trayectoria</a></li>
+        <li><a href="#contacto"><span class="n">05</span>Contacto</a></li>
+        <li class="nav-cv-mobile"><a href="CurrículumVitae.pdf" download><i class="ti ti-download"></i> Descargar CV</a></li>
+      </ul>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Cambiar a tema claro">
+        <i class="ti ti-sun" aria-hidden="true"></i>
+      </button>
+      <a href="CurrículumVitae.pdf" class="btn btn-small nav-cv" download><i class="ti ti-download" aria-hidden="true"></i> CV</a>
+      <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-links">
+        <i class="ti ti-menu-2" aria-hidden="true"></i>
+      </button>
+    </div>
   </div>
-</nav>
+</header>
 
-<div class="mobile-menu" id="mobile-menu">
-  <a href="#sobre" class="mobile-link">Sobre mí</a>
-  <a href="#habilidades" class="mobile-link">Habilidades</a>
-  <a href="#proyectos" class="mobile-link">Proyectos</a>
-  <a href="#formacion" class="mobile-link">Formación</a>
-  <a href="#contacto" class="mobile-link">Contacto</a>
-  <a href="CurrículumVitae.pdf" download style="color:var(--acc); font-family:var(--font-mono); font-size:13px">↓ Descargar CV</a>
-</div>
+<main id="main">
 
-<!-- HERO -->
-<section id="hero">
-  <div class="hero-inner">
-    <div>
-      <div class="hero-badge">
-        <div class="badge-dot"></div>
-        Disponible para prácticas · 2026-2027
-      </div>
-      <div class="hero-greeting">// Hola, soy <span>Álex De Dios</span></div>
-      <h1 class="hero-name">Álex<br>De Dios</h1>
-      <p class="hero-role">
-        Estudiante DAM &amp; <span class="typewriter" id="typewriter"></span><span class="cursor"></span>
+<!-- ───────── HERO ───────── -->
+<section class="hero" id="inicio">
+  <div class="container hero-inner">
+    <div class="hero-text">
+      <p class="badge"><span class="badge-dot"></span>Disponible para prácticas · 2026–2027</p>
+
+      <h1 class="hero-name">
+        <span class="line">Álex</span>
+        <span class="line">De Dios<span class="hero-period">.</span></span>
+      </h1>
+
+      <p class="terminal-line" aria-label="Estudiante de DAM y desarrollador en formación">
+        <span class="t-user">alex@dam</span><span class="t-sep">:</span><span class="t-path">~</span><span class="t-sep">$</span>
+        <span class="t-typed" id="typed" aria-hidden="true"></span><span class="t-caret" aria-hidden="true"></span>
       </p>
+
       <p class="hero-desc">
-        Desarrollador en formación apasionado por Java y las bases de datos. Segundo año de DAM en curso, muchas ganas de seguir aprendiendo y de contribuir en un equipo real.
+        Estudiante de 2.º de Desarrollo de Aplicaciones Multiplataforma. Me gusta entender cómo funcionan las cosas por dentro:
+        <strong>Java</strong>, <strong>bases de datos</strong>, <strong>hilos</strong> y, últimamente, <strong>videojuegos</strong>.
       </p>
-      <div class="hero-btns">
-        <a href="#proyectos" class="btn-primary">
-          <i class="ti ti-layout-grid"></i> Ver proyectos
-        </a>
-        <a href="https://github.com/alexddios" target="_blank" rel="noopener" class="btn-ghost">
-          <i class="ti ti-brand-github"></i> GitHub
-        </a>
+
+      <div class="hero-cta">
+        <a href="#proyectos" class="btn btn-primary"><i class="ti ti-layout-grid" aria-hidden="true"></i> Ver proyectos</a>
+        <a href="#contacto" class="btn btn-ghost"><i class="ti ti-message-circle" aria-hidden="true"></i> Contacto</a>
       </div>
-      <div class="hero-socials">
-        <a href="https://github.com/alexddios" target="_blank" rel="noopener" aria-label="GitHub">
-          <i class="ti ti-brand-github"></i>
-        </a>
-        <a href="https://www.linkedin.com/in/alex-de-dios-pallicer-ab44a5409/?isSelfProfile=true" target="_blank" rel="noopener" aria-label="LinkedIn">
-          <i class="ti ti-brand-linkedin"></i>
-        </a>
-        <a href="mailto:alexdediospallicer@gmail.com" aria-label="Email">
-          <i class="ti ti-mail"></i>
-        </a>
-        <div class="social-divider"></div>
-        <span style="font-family:var(--font-mono);font-size:11px;color:var(--muted)">España · DAM</span>
-      </div>
+
+      <ul class="socials" aria-label="Redes">
+        <li><a href="https://github.com/alexddios" target="_blank" rel="noopener" aria-label="GitHub"><i class="ti ti-brand-github"></i></a></li>
+        <li><a href="https://www.linkedin.com/in/alex-de-dios-pallicer-ab44a5409/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="ti ti-brand-linkedin"></i></a></li>
+        <li><a href="mailto:alexdediospallicer@gmail.com" aria-label="Email"><i class="ti ti-mail"></i></a></li>
+      </ul>
     </div>
 
-    <div class="hero-code" aria-hidden="true">
-      <div class="code-topbar">
-        <div class="code-dot" style="background:#ef4444"></div>
-        <div class="code-dot" style="background:#f59e0b"></div>
-        <div class="code-dot" style="background:#22c55e"></div>
-        <span class="code-filename">Desarrollador.java</span>
+    <div class="code-card" aria-hidden="true">
+      <div class="code-bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="code-file">Desarrollador.java</span>
       </div>
-      <div class="code-body">
-        <div><span class="ln">1</span><span class="cm">// Sobre Álex De Dios</span></div>
-        <div><span class="ln">2</span><span class="kw">public class</span> <span class="cls">Desarrollador</span> {</div>
-        <div><span class="ln">3</span></div>
-        <div><span class="ln">4</span>&nbsp;&nbsp;<span class="kw">private</span> String nombre <span class="op">=</span> <span class="str">"Álex De Dios"</span>;</div>
-        <div><span class="ln">5</span>&nbsp;&nbsp;<span class="kw">private</span> String curso <span class="op">=</span> <span class="str">"2º DAM"</span>;</div>
-        <div><span class="ln">6</span>&nbsp;&nbsp;<span class="kw">private</span> String[] skills <span class="op">=</span> {</div>
-        <div><span class="ln">7</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"Java"</span>, <span class="str">"MySQL"</span>, <span class="str">"Git"</span></div>
-        <div><span class="ln">8</span>&nbsp;&nbsp;};</div>
-        <div><span class="ln">9</span>&nbsp;&nbsp;<span class="kw">private boolean</span> disponible <span class="op">=</span> <span class="num">true</span>;</div>
-        <div><span class="ln">10</span></div>
-        <div><span class="ln">11</span>&nbsp;&nbsp;<span class="kw">public</span> String <span class="fn">getObjetivo</span>() {</div>
-        <div><span class="ln">12</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> <span class="str">"Prácticas DAM 2026"</span>;</div>
-        <div><span class="ln">13</span>&nbsp;&nbsp;}</div>
-        <div><span class="ln">14</span>}</div>
+<pre class="code"><code><span class="cm">// Sobre Álex De Dios</span>
+<span class="kw">public class</span> <span class="cls">Desarrollador</span> {
+
+  <span class="kw">private</span> String nombre = <span class="str">"Álex De Dios"</span>;
+  <span class="kw">private</span> String curso  = <span class="str">"2.º DAM"</span>;
+  <span class="kw">private</span> String[] stack = {
+    <span class="str">"Java"</span>, <span class="str">"SQL"</span>, <span class="str">"Hilos"</span>, <span class="str">"Git"</span>
+  };
+  <span class="kw">private boolean</span> disponible = <span class="num">true</span>;
+
+  <span class="kw">public</span> String <span class="fn">getObjetivo</span>() {
+    <span class="kw">return</span> <span class="str">"Prácticas DAM 2026–27"</span>;
+  }
+}</code></pre>
+    </div>
+  </div>
+
+  <a href="#sobre" class="scroll-hint" aria-label="Bajar a Sobre mí"><span>scroll</span><i class="ti ti-arrow-down" aria-hidden="true"></i></a>
+  <canvas class="fire" id="fire" aria-hidden="true"></canvas>
+</section>
+
+<!-- ───────── 01 SOBRE MÍ ───────── -->
+<section class="section" id="sobre">
+  <div class="container">
+    <header class="section-head reveal">
+      <p class="eyebrow"><span>01</span> Sobre mí</p>
+      <h2>Quién soy y <em>por qué programo</em></h2>
+    </header>
+
+    <div class="about">
+      <div class="about-text reveal">
+        <p class="lead">
+          Elegí DAM porque desde pequeño me ha gustado entender cómo funcionan las cosas por dentro, y el software me pareció el reto perfecto.
+        </p>
+        <p>
+          El primer año fue intenso: aprender a pensar en objetos con Java, diseñar bases de datos desde cero, entender por qué Git existe
+          (y agradecerlo mucho) y darme cuenta de que programar es mucho más que escribir código. Me gustó especialmente todo lo relacionado
+          con las <mark>bases de datos</mark> y la <mark>programación orientada a objetos</mark>.
+        </p>
+        <p>
+          En segundo he dado el salto a la concurrencia, los sockets y los gráficos en tiempo real, y he aprendido a separar bien las
+          capas de una aplicación. Busco unas prácticas donde aprender de profesionales con experiencia, contribuir en proyectos reales
+          aunque sea en tareas pequeñas y seguir creciendo. No tengo todo el camino claro, pero sí muchas ganas.
+        </p>
       </div>
+
+      <aside class="facts reveal" aria-label="Datos rápidos">
+        <div class="fact">
+          <span class="fact-key">estudios</span>
+          <span class="fact-val">CFGS DAM · 2.º curso</span>
+        </div>
+        <div class="fact">
+          <span class="fact-key">ubicación</span>
+          <span class="fact-val">España</span>
+        </div>
+        <div class="fact">
+          <span class="fact-key">idiomas</span>
+          <span class="fact-val">3</span>
+        </div>
+        <div class="fact">
+          <span class="fact-key">busco</span>
+          <span class="fact-val">Prácticas 2026–27</span>
+        </div>
+        <div class="fact fact-wide">
+          <span class="fact-key">aprendiendo ahora</span>
+          <span class="fact-val"><span class="chip">React</span></span>
+        </div>
+        <div class="fact fact-wide fact-status">
+          <span class="pulse" aria-hidden="true"></span>
+          <span>Disponible para prácticas</span>
+        </div>
+      </aside>
     </div>
   </div>
 </section>
 
-<!-- SOBRE MÍ -->
-<section id="sobre">
-  <div class="reveal">
-    <div class="section-label">Sobre mí</div>
-    <h2 class="section-title">Quién soy y <span class="hl">por qué programo</span></h2>
+<!-- ───────── 02 PROYECTOS ───────── -->
+<section class="section" id="proyectos">
+  <div class="container">
+    <header class="section-head reveal">
+      <p class="eyebrow"><span>02</span> Proyectos</p>
+      <h2>Lo que he <em>construido hasta ahora</em></h2>
+      <p class="section-sub">Proyectos de DAM y personales. Pulsa una tarjeta para ver cómo está hecho.</p>
+    </header>
+
+    <div class="filters reveal" role="group" aria-label="Filtrar proyectos" id="filters">
+      <button type="button" class="filter" data-filter="todos" aria-pressed="true">Todos <span class="count"></span></button>
+      <button type="button" class="filter" data-filter="java" aria-pressed="false">Java <span class="count"></span></button>
+      <button type="button" class="filter" data-filter="bd" aria-pressed="false">Bases de datos <span class="count"></span></button>
+      <button type="button" class="filter" data-filter="hilos" aria-pressed="false">Hilos y redes <span class="count"></span></button>
+      <button type="button" class="filter" data-filter="juegos" aria-pressed="false">Juegos y gráficos <span class="count"></span></button>
+    </div>
+
+    <div class="projects" id="projects" aria-live="polite">
+      <noscript><p>Activa JavaScript para ver los proyectos, o visita <a href="https://github.com/alexddios">mi GitHub</a>.</p></noscript>
+    </div>
+
+    <p class="more-github reveal">
+      <a href="https://github.com/alexddios?tab=repositories" target="_blank" rel="noopener">Más cosas en GitHub <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+    </p>
   </div>
+</section>
 
-  <div class="about-grid reveal">
-    <div class="about-text">
-      <p>
-        Hola, soy <span class="hl">Álex De Dios</span>, estudiante de segundo año del Ciclo Formativo de Grado Superior en Desarrollo de Aplicaciones Multiplataforma. Elegí DAM porque desde pequeño me ha gustado entender cómo funcionan las cosas por dentro, y el software me pareció el reto perfecto.
-      </p>
-      <p>
-        El primer año fue intenso: aprender a pensar en objetos con Java, diseñar bases de datos desde cero, entender por qué Git existe (y agradecerlo mucho), y darme cuenta de que la programación tiene mucho más que código. Me ha gustado especialmente todo lo relacionado con <span class="hl">bases de datos</span> y la <span class="hl">programación orientada a objetos</span>.
-      </p>
-      <p>
-        Busco unas prácticas donde poder aprender de profesionales con experiencia, contribuir en proyectos reales aunque sea en tareas pequeñas, y seguir creciendo como desarrollador. No tengo todo el camino claro, pero sí tengo muchas ganas.
-      </p>
+<!-- ───────── 03 STACK ───────── -->
+<section class="section" id="stack">
+  <div class="container">
+    <header class="section-head reveal">
+      <p class="eyebrow"><span>03</span> Stack</p>
+      <h2>Tecnologías que <em>manejo y aprendo</em></h2>
+      <p class="section-sub mono">// Los niveles son honestos. Todavía estoy aprendiendo.</p>
+    </header>
 
-      <div class="about-info">
-        <div class="info-row">
-          <span class="info-key">ubicación</span>
-          <span class="info-val">España</span>
-        </div>
-        <div class="info-row">
-          <span class="info-key">estudios</span>
-          <span class="info-val">CFGS DAM · 2.º curso en curso</span>
-        </div>
-        <div class="info-row">
-          <span class="info-key">email</span>
-          <span class="info-val"><a href="mailto:alexdediospallicer@gmail.com">alexdediospallicer@gmail.com</a></span>
-        </div>
-        <div class="info-row">
-          <span class="info-key">estado</span>
-          <span class="info-val" style="color:var(--acc3)">● Disponible para prácticas</span>
-        </div>
+    <div class="stack">
+      <div class="stack-group reveal">
+        <h3><i class="ti ti-code" aria-hidden="true"></i> Lenguajes</h3>
+        <ul class="skills">
+          <li style="--lvl:70%"><span class="s-name">Java SE</span><span class="s-lvl">manejando bien</span><span class="bar"></span></li>
+          <li style="--lvl:60%"><span class="s-name">SQL</span><span class="s-lvl">manejando bien</span><span class="bar"></span></li>
+          <li style="--lvl:40%"><span class="s-name">HTML5 / CSS3</span><span class="s-lvl">básico</span><span class="bar"></span></li>
+          <li style="--lvl:25%"><span class="s-name">JavaScript</span><span class="s-lvl">empezando</span><span class="bar"></span></li>
+        </ul>
+      </div>
+
+      <div class="stack-group reveal">
+        <h3><i class="ti ti-database" aria-hidden="true"></i> Bases de datos</h3>
+        <ul class="skills">
+          <li style="--lvl:62%"><span class="s-name">MySQL</span><span class="s-lvl">manejando bien</span><span class="bar"></span></li>
+          <li style="--lvl:60%"><span class="s-name">Oracle</span><span class="s-lvl">manejando bien</span><span class="bar"></span></li>
+          <li style="--lvl:58%"><span class="s-name">Diseño ER</span><span class="s-lvl">manejando bien</span><span class="bar"></span></li>
+          <li style="--lvl:40%"><span class="s-name">JDBC</span><span class="s-lvl">básico</span><span class="bar"></span></li>
+        </ul>
+      </div>
+
+      <div class="stack-group reveal">
+        <h3><i class="ti ti-cpu" aria-hidden="true"></i> Concurrencia y gráficos</h3>
+        <ul class="skills">
+          <li style="--lvl:55%"><span class="s-name">Hilos y sincronización</span><span class="s-lvl">en ello</span><span class="bar"></span></li>
+          <li style="--lvl:45%"><span class="s-name">Sockets TCP</span><span class="s-lvl">básico-medio</span><span class="bar"></span></li>
+          <li style="--lvl:50%"><span class="s-name">Swing / Java2D</span><span class="s-lvl">en ello</span><span class="bar"></span></li>
+          <li style="--lvl:50%"><span class="s-name">Patrón MVP</span><span class="s-lvl">en ello</span><span class="bar"></span></li>
+        </ul>
+      </div>
+
+      <div class="stack-group reveal">
+        <h3><i class="ti ti-tool" aria-hidden="true"></i> Herramientas</h3>
+        <ul class="skills">
+          <li style="--lvl:60%"><span class="s-name">IntelliJ IDEA</span><span class="s-lvl">manejando bien</span><span class="bar"></span></li>
+          <li style="--lvl:55%"><span class="s-name">DataGrip</span><span class="s-lvl">manejando bien</span><span class="bar"></span></li>
+          <li style="--lvl:48%"><span class="s-name">Git / GitHub</span><span class="s-lvl">básico-medio</span><span class="bar"></span></li>
+          <li style="--lvl:45%"><span class="s-name">Terminal Linux</span><span class="s-lvl">básico-medio</span><span class="bar"></span></li>
+        </ul>
       </div>
     </div>
 
-    <div>
-      <div class="about-stats">
-        <div class="stat-card">
-          <div class="stat-num" style="color:var(--acc)">7</div>
-          <div class="stat-label">Proyectos completados</div>
+    <ul class="chips reveal" aria-label="Otros conocimientos">
+      <li class="chip"><i class="ti ti-brand-java" aria-hidden="true"></i> POO · Colecciones</li>
+      <li class="chip"><i class="ti ti-file-code" aria-hidden="true"></i> XML · XSD</li>
+      <li class="chip"><i class="ti ti-braces" aria-hidden="true"></i> JSON</li>
+      <li class="chip"><i class="ti ti-brand-python" aria-hidden="true"></i> Python básico</li>
+      <li class="chip"><i class="ti ti-layers-subtract" aria-hidden="true"></i> Sprites y doble buffer</li>
+      <li class="chip"><i class="ti ti-brand-vscode" aria-hidden="true"></i> VS Code</li>
+      <li class="chip chip-learning"><i class="ti ti-brand-react" aria-hidden="true"></i> React · aprendiendo</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ───────── 04 TRAYECTORIA ───────── -->
+<section class="section" id="trayectoria">
+  <div class="container">
+    <header class="section-head reveal">
+      <p class="eyebrow"><span>04</span> Trayectoria</p>
+      <h2>Dónde y qué <em>estoy aprendiendo</em></h2>
+    </header>
+
+    <ol class="timeline">
+      <li class="tl-item reveal">
+        <span class="tl-date">2025 – 2026</span>
+        <div class="tl-card">
+          <h3>1.º de DAM</h3>
+          <p class="tl-sub">CFGS Desarrollo de Aplicaciones Multiplataforma</p>
+          <p>Primer contacto serio con la programación: Java y POO, diseño de bases de datos relacionales con MySQL y Oracle, lenguajes de marcas y control de versiones con Git.</p>
         </div>
-        <div class="stat-card">
-          <div class="stat-num" style="color:var(--acc2)">3</div>
-          <div class="stat-label">Cursos de informática</div>
+      </li>
+
+      <li class="tl-item tl-now reveal">
+        <span class="tl-date">2026 – 2027 · ahora</span>
+        <div class="tl-card">
+          <h3>2.º de DAM</h3>
+          <p class="tl-sub">Técnico Superior en DAM · en curso</p>
+          <ul class="modules">
+            <li>Programación de servicios y procesos</li>
+            <li>Acceso a datos</li>
+            <li>Desarrollo de interfaces</li>
+            <li>Programación multimedia y dispositivos móviles</li>
+            <li>Introducción a los videojuegos</li>
+            <li>Sistemas de gestión empresarial</li>
+            <li>Inglés profesional</li>
+            <li>Itinerario personal para la empleabilidad II</li>
+            <li>Sostenibilidad aplicada al sistema productivo</li>
+            <li>Proyecto intermodular</li>
+          </ul>
         </div>
-        <div class="stat-card">
-          <div class="stat-num" style="color:var(--acc3)">0</div>
-          <div class="stat-label">Años de experiencia</div>
+      </li>
+
+      <li class="tl-item tl-next reveal">
+        <span class="tl-date">2027</span>
+        <div class="tl-card">
+          <h3>Prácticas en empresa</h3>
+          <p class="tl-sub">Buscando sitio · <a href="#contacto">¿hablamos?</a></p>
+          <p>El siguiente paso: aplicar lo aprendido en un equipo real.</p>
         </div>
-        <div class="stat-card">
-          <div class="stat-num" style="color:var(--acc4)">3</div>
-          <div class="stat-label">Idiomas</div>
-        </div>
-        <div class="learning-now">
-          <div class="learning-title">
-            <i class="ti ti-book-2" style="font-size:13px"></i>
-            Aprendiendo ahora mismo
-          </div>
-          <div class="learning-tags">
-            <span class="ltag">React</span>
-          </div>
-        </div>
-      </div>
+      </li>
+    </ol>
+
+    <div class="courses reveal">
+      <p class="eyebrow eyebrow-small">Formación complementaria</p>
+      <ul>
+        <li><i class="ti ti-brand-java" aria-hidden="true"></i><span><strong>Java Completo</strong> · Udemy</span></li>
+        <li><i class="ti ti-database" aria-hidden="true"></i><span><strong>SQL para principiantes</strong> · YouTube</span></li>
+        <li><i class="ti ti-brand-git" aria-hidden="true"></i><span><strong>Git para todos</strong> · freeCodeCamp</span></li>
+      </ul>
     </div>
   </div>
 </section>
 
-<!-- HABILIDADES -->
-<section id="habilidades">
-  <div class="reveal">
-    <div class="section-label">Habilidades</div>
-    <h2 class="section-title">Tecnologías que <span class="hl">manejo y aprendo</span></h2>
-    <p style="font-size:13.5px;color:var(--muted);margin-top:0.5rem;font-family:var(--font-mono)">// Los niveles son honestos. Todavía estoy aprendiendo.</p>
-  </div>
+<!-- ───────── 05 CONTACTO ───────── -->
+<section class="section section-contact" id="contacto">
+  <div class="container">
+    <header class="section-head reveal">
+      <p class="eyebrow"><span>05</span> Contacto</p>
+      <h2>¿Hablamos de <em>prácticas o proyectos</em>?</h2>
+    </header>
 
-  <div class="skills-grid reveal">
-    <div class="skill-group">
-      <div class="skill-group-label">
-        <div class="dot-acc" style="background:var(--acc)"></div>
-        Lenguajes
-      </div>
-      <div class="skill-item">
-        <div class="skill-row">
-          <span class="skill-name">Java SE</span>
-          <span class="skill-level">manejando bien</span>
-        </div>
-        <div class="skill-bar"><div class="skill-fill" style="width:65%;background:var(--acc)"></div></div>
-      </div>
-      <div class="skill-item">
-        <div class="skill-row">
-          <span class="skill-name">SQL</span>
-          <span class="skill-level">manejando bien</span>
-        </div>
-        <div class="skill-bar"><div class="skill-fill" style="width:60%;background:var(--acc)"></div></div>
-      </div>
-      <div class="skill-item">
-        <div class="skill-row">
-          <span class="skill-name">HTML5 / CSS3</span>
-          <span class="skill-level">básico</span>
-        </div>
-        <div class="skill-bar"><div class="skill-fill" style="width:40%;background:var(--acc)"></div></div>
-      </div>
-      <div class="skill-item">
-        <div class="skill-row">
-          <span class="skill-name">JavaScript</span>
-          <span class="skill-level">iniciando</span>
-        </div>
-        <div class="skill-bar"><div class="skill-fill" style="width:25%;background:var(--acc)"></div></div>
-      </div>
-    </div>
+    <div class="contact">
+      <div class="contact-info reveal">
+        <p class="lead">
+          Busco prácticas para el curso 2026–2027. Si tienes una oportunidad o simplemente quieres conectar, escríbeme.
+        </p>
 
-    <div class="skill-group">
-      <div class="skill-group-label">
-        <div class="dot-acc" style="background:var(--acc2)"></div>
-        Bases de datos
-      </div>
-      <div class="skill-item">
-        <div class="skill-row">
-          <span class="skill-name">MySQL</span>
-          <span class="skill-level">manejando bien</span>
+        <div class="email-box">
+          <a href="mailto:alexdediospallicer@gmail.com" class="email-link">alexdediospallicer@gmail.com</a>
+          <button type="button" class="icon-btn" id="copy-email" data-email="alexdediospallicer@gmail.com" aria-label="Copiar email">
+            <i class="ti ti-copy" aria-hidden="true"></i>
+          </button>
+          <span class="copy-status" id="copy-status" role="status"></span>
         </div>
-        <div class="skill-bar"><div class="skill-fill" style="width:62%;background:var(--acc2)"></div></div>
-      </div>
-      <div class="skill-item">
-        <div class="skill-row">
-          <span class="skill-name">Oracle</span>
-          <span class="skill-level">manejando bien</span>
-        </div>
-        <div class="skill-bar"><div class="skill-fill" style="width:60%;background:var(--acc2)"></div></div>
-      </div>
-      <div class="skill-item">
-        <div class="skill-row">
-          <span class="skill-name">Diseño ER</span>
-          <span class="skill-level">manejando bien</span>
-        </div>
-        <div class="skill-bar"><div class="skill-fill" style="width:58%;background:var(--acc2)"></div></div>
-      </div>
-      <div class="skill-item">
-        <div class="skill-row">
-          <span class="skill-name">JDBC</span>
-          <span class="skill-level">básico</span>
-        </div>
-        <div class="skill-bar"><div class="skill-fill" style="width:35%;background:var(--acc2)"></div></div>
-      </div>
-    </div>
 
-    <div class="skill-group">
-      <div class="skill-group-label">
-        <div class="dot-acc" style="background:var(--acc3)"></div>
-        Herramientas
+        <ul class="contact-links">
+          <li>
+            <a href="https://github.com/alexddios" target="_blank" rel="noopener">
+              <i class="ti ti-brand-github" aria-hidden="true"></i>
+              <span><span class="cl-label">github</span>github.com/alexddios</span>
+              <i class="ti ti-arrow-up-right cl-arrow" aria-hidden="true"></i>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.linkedin.com/in/alex-de-dios-pallicer-ab44a5409/" target="_blank" rel="noopener">
+              <i class="ti ti-brand-linkedin" aria-hidden="true"></i>
+              <span><span class="cl-label">linkedin</span>Álex De Dios Pallicer</span>
+              <i class="ti ti-arrow-up-right cl-arrow" aria-hidden="true"></i>
+            </a>
+          </li>
+          <li>
+            <a href="CurrículumVitae.pdf" download>
+              <i class="ti ti-file-cv" aria-hidden="true"></i>
+              <span><span class="cl-label">currículum</span>Descargar PDF</span>
+              <i class="ti ti-download cl-arrow" aria-hidden="true"></i>
+            </a>
+          </li>
+        </ul>
       </div>
-      <div class="skill-item">
-        <div class="skill-row">
-          <span class="skill-name">Git</span>
-          <span class="skill-level">básico-medio</span>
-        </div>
-        <div class="skill-bar"><div class="skill-fill" style="width:45%;background:var(--acc3)"></div></div>
-      </div>
-      <div class="skill-item">
-        <div class="skill-row">
-          <span class="skill-name">IntelliJ IDEA</span>
-          <span class="skill-level">manejando bien</span>
-        </div>
-        <div class="skill-bar"><div class="skill-fill" style="width:60%;background:var(--acc3)"></div></div>
-      </div>
-      <div class="skill-item">
-        <div class="skill-row">
-          <span class="skill-name">DataGrip</span>
-          <span class="skill-level">manejando bien</span>
-        </div>
-        <div class="skill-bar"><div class="skill-fill" style="width:55%;background:var(--acc3)"></div></div>
-      </div>
-      <div class="skill-item">
-        <div class="skill-row">
-          <span class="skill-name">VS Code</span>
-          <span class="skill-level">básico</span>
-        </div>
-        <div class="skill-bar"><div class="skill-fill" style="width:38%;background:var(--acc3)"></div></div>
-      </div>
-    </div>
-  </div>
 
-  <div class="tools-grid reveal">
-    <div class="tool-chip"><i class="ti ti-brand-git" style="color:var(--acc4)"></i>Git / GitHub</div>
-    <div class="tool-chip"><i class="ti ti-file-code" style="color:var(--acc2)">​</i>XML · XSD</div>
-    <div class="tool-chip"><i class="ti ti-terminal" style="color:var(--acc3)"></i>Terminal Linux</div>
-    <div class="tool-chip"><i class="ti ti-database" style="color:var(--acc2)"></i>DataGrip</div>
-    <div class="tool-chip"><i class="ti ti-brand-java" style="color:var(--acc)"></i>POO · Colecciones</div>
-    <div class="tool-chip"><i class="ti ti-file-type-html" style="color:var(--acc4)"></i>HTML5 semántico</div>
-    <div class="tool-chip"><i class="ti ti-chart-dots" style="color:var(--acc3)"></i>Diseño ER</div>
-    <div class="tool-chip"><i class="ti ti-file-type-json" style="color:var(--acc)"></i>JSON básico</div>
-  </div>
-</section>
-
-<!-- PROYECTOS -->
-<section id="proyectos">
-  <div class="reveal">
-    <div class="section-label">Proyectos</div>
-    <h2 class="section-title">Lo que he <span class="hl">construido hasta ahora</span></h2>
-    <p style="font-size:13.5px;color:var(--muted);margin-top:0.5rem;font-family:var(--font-mono)">// Proyectos académicos de DAM. Pequeños pero bien documentados.</p>
-  </div>
-
-  <div class="projects-grid reveal">
-
-    <!-- Proyecto 1 -->
-    <article class="project-card" data-project="biblioteca" tabindex="0" role="button" aria-haspopup="dialog">
-      <div class="project-preview" style="background:linear-gradient(135deg,#1e293b,#0f172a)">
-        <i class="ti ti-book-2" style="font-size:3rem;color:var(--acc);position:relative;z-index:1"></i>
-      </div>
-      <div class="project-body">
-        <div class="project-header">
-          <span class="project-name">Gestión de Biblioteca</span>
-          <div class="project-links">
-            <a href="https://github.com/alexddios/biblioteca" target="_blank" rel="noopener" aria-label="GitHub"><i class="ti ti-brand-github"></i></a>
-          </div>
+      <form class="form reveal" id="contact-form" action="https://formspree.io/f/maqvrvre" method="POST">
+        <div class="field">
+          <label for="nombre">nombre</label>
+          <input type="text" id="nombre" name="nombre" autocomplete="name" placeholder="Tu nombre" required />
         </div>
-        <div class="project-type">Proyecto académico · Java · Consola</div>
-        <p class="project-desc">Aplicación de consola en Java para gestionar libros, usuarios y préstamos. CRUD completo implementado con POO, herencia (Libro y Revista extienden Publicacion) y persistencia en ficheros de texto.</p>
-        <p class="project-learned">"Aprendí cómo la herencia hace el código mucho más organizado, y lo importante que es separar responsabilidades desde el principio."</p>
-        <div class="project-tags">
-          <span class="ptag" style="background:rgba(56,189,248,0.1);color:var(--acc)">Java SE</span>
-          <span class="ptag" style="background:rgba(56,189,248,0.1);color:var(--acc)">POO</span>
-          <span class="ptag" style="background:rgba(56,189,248,0.1);color:var(--acc)">Herencia</span>
-          <span class="ptag" style="background:rgba(56,189,248,0.1);color:var(--acc)">Ficheros</span>
+        <div class="field">
+          <label for="email">email</label>
+          <input type="email" id="email" name="email" autocomplete="email" placeholder="tu@email.com" required />
         </div>
-      </div>
-    </article>
-
-    <!-- Proyecto 2 -->
-    <article class="project-card" data-project="hospital" tabindex="0" role="button" aria-haspopup="dialog">
-      <div class="project-preview" style="background:linear-gradient(135deg,#1e1b4b,#0f172a)">
-        <i class="ti ti-database" style="font-size:3rem;color:var(--acc2);position:relative;z-index:1"></i>
-      </div>
-      <div class="project-body">
-        <div class="project-header">
-          <span class="project-name">BD Gestión Hospitalaria</span>
-          <div class="project-links">
-            <a href="https://github.com/alexddios/BDTiendaOnline" target="_blank" rel="noopener" aria-label="GitHub"><i class="ti ti-brand-github"></i></a>
-          </div>
+        <div class="field">
+          <label for="mensaje">mensaje</label>
+          <textarea id="mensaje" name="mensaje" rows="5" placeholder="Cuéntame sobre la oportunidad o el proyecto…" required></textarea>
         </div>
-        <div class="project-type">Proyecto académico · MySQL · Bases de datos</div>
-        <p class="project-desc">Base de datos relacional en MySQL para gestionar pacientes, médicos, citas, habitaciones e ingresos hospitalarios. Modelo ER, scripts DDL y DML, consultas, una vista y un procedimiento almacenado.</p>
-        <p class="project-learned">"Entendí que diseñar bien la base de datos al principio ahorra muchísimos problemas después. Las claves foráneas son tus amigas."</p>
-        <div class="project-tags">
-          <span class="ptag" style="background:rgba(129,140,248,0.1);color:var(--acc2)">MySQL</span>
-          <span class="ptag" style="background:rgba(129,140,248,0.1);color:var(--acc2)">SQL DDL/DML</span>
-          <span class="ptag" style="background:rgba(129,140,248,0.1);color:var(--acc2)">Diseño ER</span>
-          <span class="ptag" style="background:rgba(129,140,248,0.1);color:var(--acc2)">Vistas</span>
-        </div>
-      </div>
-    </article>
-
-    <!-- Proyecto 3 -->
-    <article class="project-card" data-project="peliculas" tabindex="0" role="button" aria-haspopup="dialog">
-      <div class="project-preview" style="background:linear-gradient(135deg,#064e3b,#0f172a)">
-        <i class="ti ti-movie" style="font-size:3rem;color:var(--acc3);position:relative;z-index:1"></i>
-      </div>
-      <div class="project-body">
-        <div class="project-header">
-          <span class="project-name">Catálogo de Películas</span>
-          <div class="project-links">
-            <a href="https://github.com/alexddios/CatalogoPeliculas" target="_blank" rel="noopener" aria-label="GitHub"><i class="ti ti-brand-github"></i></a>
-          </div>
-        </div>
-        <div class="project-type">Proyecto personal · Java + SQLite · JDBC</div>
-        <p class="project-desc">Aplicación Java que se conecta a una base de datos SQLite mediante JDBC. Permite añadir películas, buscarlas por título o género, marcarlas como vistas y ver estadísticas por género. Primer proyecto donde separé la lógica de datos de la lógica de negocio.</p>
-        <p class="project-learned">"Mi primer contacto real con JDBC. Me costó configurar la conexión, pero cuando funcionó fue muy satisfactorio. Aprendí que siempre hay que cerrar los recursos."</p>
-        <div class="project-tags">
-          <span class="ptag" style="background:rgba(52,211,153,0.1);color:var(--acc3)">Java SE</span>
-          <span class="ptag" style="background:rgba(52,211,153,0.1);color:var(--acc3)">SQLite</span>
-          <span class="ptag" style="background:rgba(52,211,153,0.1);color:var(--acc3)">JDBC</span>
-        </div>
-      </div>
-    </article>
-    <!-- Proyecto: Servidor de puntuaciones -->
-    <article class="project-card" data-project="puntuaciones" tabindex="0" role="button" aria-haspopup="dialog">
-      <div class="project-preview" style="background:linear-gradient(135deg,#1e293b,#0f172a)">
-        <i class="ti ti-network" style="font-size:3rem;color:var(--acc);position:relative;z-index:1"></i>
-      </div>
-      <div class="project-body">
-        <div class="project-header">
-          <span class="project-name">Servidor de puntuaciones</span>
-        </div>
-        <div class="project-type">Proyecto académico · Java · Sockets TCP</div>
-        <p class="project-desc">Servidor que guarda en fichero un ranking de las 10 mejores puntuaciones y cliente con interfaz Swing, comunicados por un protocolo de texto. Incluye versión secuencial y multihilo (un hilo por cliente).</p>
-        <div class="project-tags">
-          <span class="ptag" style="background:rgba(56,189,248,0.1);color:var(--acc)">Java SE</span>
-          <span class="ptag" style="background:rgba(56,189,248,0.1);color:var(--acc)">Sockets TCP</span>
-          <span class="ptag" style="background:rgba(56,189,248,0.1);color:var(--acc)">Hilos</span>
-          <span class="ptag" style="background:rgba(56,189,248,0.1);color:var(--acc)">Swing</span>
-          <span class="ptag" style="background:rgba(56,189,248,0.1);color:var(--acc)">MVP</span>
-        </div>
-      </div>
-    </article>
-    <!-- Proyecto: Productor-Consumidor -->
-    <article class="project-card" data-project="productor" tabindex="0" role="button" aria-haspopup="dialog">
-      <div class="project-preview" style="background:linear-gradient(135deg,#1e1b4b,#0f172a)">
-        <i class="ti ti-arrows-shuffle" style="font-size:3rem;color:var(--acc2);position:relative;z-index:1"></i>
-      </div>
-      <div class="project-body">
-        <div class="project-header">
-          <span class="project-name">Productor-Consumidor</span>
-        </div>
-        <div class="project-type">Proyecto académico · Java · Concurrencia</div>
-        <p class="project-desc">Simulación con varios productores y consumidores sobre recursos compartidos, con sincronización (synchronized, wait/notifyAll, volatile) y seguimiento en tiempo real del estado de cada hilo.</p>
-        <div class="project-tags">
-          <span class="ptag" style="background:rgba(129,140,248,0.1);color:var(--acc2)">Java SE</span>
-          <span class="ptag" style="background:rgba(129,140,248,0.1);color:var(--acc2)">Hilos</span>
-          <span class="ptag" style="background:rgba(129,140,248,0.1);color:var(--acc2)">Sincronización</span>
-          <span class="ptag" style="background:rgba(129,140,248,0.1);color:var(--acc2)">Swing</span>
-          <span class="ptag" style="background:rgba(129,140,248,0.1);color:var(--acc2)">MVP</span>
-        </div>
-      </div>
-    </article>
-    <!-- Proyecto: Fire Animation -->
-    <article class="project-card" data-project="fuego" tabindex="0" role="button" aria-haspopup="dialog">
-      <div class="project-preview" style="background:linear-gradient(135deg,#064e3b,#0f172a)">
-        <i class="ti ti-flame" style="font-size:3rem;color:var(--acc3);position:relative;z-index:1"></i>
-      </div>
-      <div class="project-body">
-        <div class="project-header">
-          <span class="project-name">Fire Animation</span>
-        </div>
-        <div class="project-type">Proyecto académico · Java · Swing</div>
-        <p class="project-desc">Efecto de fuego procedural en tiempo real sobre una matriz de 320 × 200, con hilos separados para el cálculo y el pintado, panel de control y paletas de color.</p>
-        <div class="project-tags">
-          <span class="ptag" style="background:rgba(52,211,153,0.1);color:var(--acc3)">Java SE</span>
-          <span class="ptag" style="background:rgba(52,211,153,0.1);color:var(--acc3)">Hilos</span>
-          <span class="ptag" style="background:rgba(52,211,153,0.1);color:var(--acc3)">Swing</span>
-          <span class="ptag" style="background:rgba(52,211,153,0.1);color:var(--acc3)">MVP</span>
-        </div>
-      </div>
-    </article>
-    <!-- Proyecto: Animaciones con sprites -->
-    <article class="project-card" data-project="sprites" tabindex="0" role="button" aria-haspopup="dialog">
-      <div class="project-preview" style="background:linear-gradient(135deg,#431407,#0f172a)">
-        <i class="ti ti-rocket" style="font-size:3rem;color:var(--acc4);position:relative;z-index:1"></i>
-      </div>
-      <div class="project-body">
-        <div class="project-header">
-          <span class="project-name">Animaciones con sprites</span>
-          <div class="project-links">
-            <a href="https://github.com/alexddios/AnimacionesSprites" target="_blank" rel="noopener" aria-label="GitHub"><i class="ti ti-brand-github"></i></a>
-          </div>
-        </div>
-        <div class="project-type">Proyecto académico · Java · Swing · Videojuegos</div>
-        <p class="project-desc">Diez animaciones a partir de hojas de sprites, cada una con su propio hilo, y un pequeño juego de naves con giro, empuje e inercia. Arquitectura MVP.</p>
-        <div class="project-tags">
-          <span class="ptag" style="background:rgba(251,146,60,0.1);color:var(--acc4)">Java SE</span>
-          <span class="ptag" style="background:rgba(251,146,60,0.1);color:var(--acc4)">Sprites</span>
-          <span class="ptag" style="background:rgba(251,146,60,0.1);color:var(--acc4)">Hilos</span>
-          <span class="ptag" style="background:rgba(251,146,60,0.1);color:var(--acc4)">Swing</span>
-          <span class="ptag" style="background:rgba(251,146,60,0.1);color:var(--acc4)">MVP</span>
-        </div>
-      </div>
-    </article>
-  </div>
-</section>
-
-<!-- FORMACIÓN -->
-<section id="formacion">
-  <div class="reveal">
-    <div class="section-label">Formación</div>
-    <h2 class="section-title">Dónde y qué <span class="hl">estoy aprendiendo</span></h2>
-  </div>
-
-  <div class="edu-card reveal">
-    <div>
-      <div class="edu-school">CFGS · Desarrollo de Aplicaciones Multiplataforma</div>
-      <div class="edu-title">Técnico Superior en DAM</div>
-      <p style="font-size:13.5px;color:var(--muted2);margin-top:8px;line-height:1.7;max-width:500px">
-        Ciclo formativo de grado superior orientado al diseño y desarrollo de aplicaciones informáticas multiplataforma. Actualmente cursando el segundo año. Estos son los módulos de este curso.
-      </p>
-      <div class="modulos-grid" style="margin-top:1.5rem">
-        <div class="modulo"><div class="dot-m" style="background:var(--acc)"></div>Programación multimedia y de dispositivos móviles</div>
-        <div class="modulo"><div class="dot-m" style="background:var(--acc2)"></div>Desarrollo de interfaces</div>
-        <div class="modulo"><div class="dot-m" style="background:var(--acc3)"></div>Acceso a datos</div>
-        <div class="modulo"><div class="dot-m" style="background:var(--acc4)"></div>Programación de servicios y procesos</div>
-        <div class="modulo"><div class="dot-m" style="background:var(--acc)"></div>Sistemas de gestión empresarial</div>
-        <div class="modulo"><div class="dot-m" style="background:var(--acc2)"></div>Introducción a los videojuegos</div>
-        <div class="modulo"><div class="dot-m" style="background:var(--acc3)"></div>Inglés profesional</div>
-        <div class="modulo"><div class="dot-m" style="background:var(--acc4)"></div>Itinerario personal para la empleabilidad II</div>
-        <div class="modulo"><div class="dot-m" style="background:var(--acc)"></div>Sostenibilidad aplicada al sistema productivo</div>
-        <div class="modulo"><div class="dot-m" style="background:var(--acc2)"></div>Proyecto intermodular</div>
-      </div>
-    </div>
-    <div>
-      <div class="edu-period">2025 → 2027</div>
-    </div>
-  </div>
-
-  <div class="reveal" style="margin-top:2rem">
-    <div class="section-label">Formación complementaria</div>
-    <div class="courses-grid">
-      <div class="course-card">
-        <div class="course-icon" style="background:rgba(56,189,248,0.1)">
-          <i class="ti ti-brand-java" style="color:var(--acc)"></i>
-        </div>
-        <div>
-          <div class="course-name">Java Completo — Udemy</div>
-          <div class="course-platform">// Aprendizaje autónomo</div>
-        </div>
-      </div>
-      <div class="course-card">
-        <div class="course-icon" style="background:rgba(129,140,248,0.1)">
-          <i class="ti ti-database" style="color:var(--acc2)"></i>
-        </div>
-        <div>
-          <div class="course-name">SQL para principiantes — YouTube</div>
-          <div class="course-platform">// Aprendizaje autónomo</div>
-        </div>
-      </div>
-      <div class="course-card">
-        <div class="course-icon" style="background:rgba(52,211,153,0.1)">
-          <i class="ti ti-brand-git" style="color:var(--acc3)"></i>
-        </div>
-        <div>
-          <div class="course-name">Git para todos — freeCodeCamp</div>
-          <div class="course-platform">// Aprendizaje autónomo</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- CONTACTO -->
-<section id="contacto">
-  <div class="reveal">
-    <div class="section-label">Contacto</div>
-    <h2 class="section-title">¿Hablamos sobre <span class="hl">prácticas o proyectos</span>?</h2>
-  </div>
-
-  <div class="contact-wrapper reveal">
-    <div>
-      <p class="contact-desc">
-        Estoy buscando prácticas para el curso 2026–2027 donde aprender de profesionales con experiencia. Si tienes alguna oportunidad o simplemente quieres conectar, estaré encantado de escucharte.
-      </p>
-      <div class="contact-links">
-        <a href="mailto:alexdediospallicer@gmail.com" class="contact-link">
-          <span class="contact-link-icon"><i class="ti ti-mail"></i></span>
-          <span class="contact-link-text">
-            <span class="contact-link-label">// email</span>
-            <span class="contact-link-val">alexdediospallicer@gmail.com</span>
-          </span>
-          <i class="ti ti-arrow-right contact-link-arrow"></i>
-        </a>
-        <a href="https://github.com/alexddios" target="_blank" rel="noopener" class="contact-link">
-          <span class="contact-link-icon"><i class="ti ti-brand-github"></i></span>
-          <span class="contact-link-text">
-            <span class="contact-link-label">// github</span>
-            <span class="contact-link-val">github.com/alexddios</span>
-          </span>
-          <i class="ti ti-arrow-right contact-link-arrow"></i>
-        </a>
-        <a href="https://www.linkedin.com/in/alex-de-dios-pallicer-ab44a5409/?isSelfProfile=true" target="_blank" rel="noopener" class="contact-link">
-          <span class="contact-link-icon"><i class="ti ti-brand-linkedin"></i></span>
-          <span class="contact-link-text">
-            <span class="contact-link-label">// linkedin</span>
-            <span class="contact-link-val">linkedin.com/in/alexdediospallicer</span>
-          </span>
-          <i class="ti ti-arrow-right contact-link-arrow"></i>
-        </a>
-      </div>
-    </div>
-
-    <div>
-       <form class="contact-form" action="https://formspree.io/f/maqvrvre" method="POST" onsubmit="handleSubmit(event)">
-        <div class="form-group">
-          <label class="form-label" for="nombre">// nombre</label>
-          <input class="form-input" type="text" id="nombre" name="nombre" placeholder="Tu nombre" required />
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="email">// email</label>
-          <input class="form-input" type="email" id="email" name="email" placeholder="tu@email.com" required />
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="mensaje">// mensaje</label>
-          <textarea class="form-textarea" id="mensaje" name="mensaje" placeholder="¿En qué puedo ayudarte o cuéntame sobre la oportunidad..." required></textarea>
-        </div>
-        <button type="submit" class="form-submit" id="submit-btn">
-          <i class="ti ti-send"></i> Enviar mensaje
+        <button type="submit" class="btn btn-primary btn-block" id="submit-btn">
+          <i class="ti ti-send" aria-hidden="true"></i> <span>Enviar mensaje</span>
         </button>
+        <p class="form-status" id="form-status" role="status"></p>
       </form>
     </div>
   </div>
 </section>
 
-<!-- FOOTER -->
-<footer>
-  <div class="footer-left">
-    <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px">Álex De Dios</div>
-    <div>© 2026 · Diseñado y desarrollado con <span>HTML, CSS y JS</span> puro.</div>
-    <div style="margin-top:2px">Estudiante de DAM · España</div>
-  </div>
-  <div class="footer-socials">
-    <a href="https://github.com/alexddios" target="_blank" rel="noopener" aria-label="GitHub"><i class="ti ti-brand-github"></i></a>
-    <a href="https://www.linkedin.com/in/alex-de-dios-pallicer-ab44a5409/?isSelfProfile=true" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="ti ti-brand-linkedin"></i></a>
-    <a href="mailto:alexdediospallicer@gmail.com" aria-label="Email"><i class="ti ti-mail"></i></a>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <p><strong>Álex De Dios</strong> · © <span id="year">2026</span> · Hecho a mano con HTML, CSS y JS.</p>
+    <a href="#inicio" class="to-top">volver arriba <i class="ti ti-arrow-up" aria-hidden="true"></i></a>
   </div>
 </footer>
-<!-- DETALLE DE PROYECTO -->
-<div class="pm-overlay" id="project-modal" role="dialog" aria-modal="true" aria-labelledby="pm-title" aria-hidden="true">
-  <div class="pm-panel">
-    <button class="pm-close" type="button" aria-label="Cerrar"><i class="ti ti-x"></i></button>
-    <div class="pm-hero"></div>
-    <div class="pm-content"></div>
+
+<!-- Detalle de proyecto -->
+<dialog class="modal" id="modal" aria-labelledby="modal-title">
+  <div class="modal-panel">
+    <button type="button" class="icon-btn modal-close" id="modal-close" aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button>
+    <div class="modal-hero" id="modal-hero"></div>
+    <div class="modal-content" id="modal-content"></div>
   </div>
-</div>
-<script src="js/app.js"></script>
-<script src="js/projects.js"></script>
+</dialog>
+
+<script src="js/proyectos.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>
