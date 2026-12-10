@@ -29,7 +29,7 @@ Además:
 
 ## Cómo está hecho
 
-HTML, CSS y JavaScript sin frameworks ni paso de compilación: lo que hay en el repositorio es lo que se publica.
+HTML, CSS y JavaScript sin frameworks. Lo que hay en el repositorio es lo que se publica; lo único que se genera es la parte de la portada y de `js/proyectos.js` que sale de `data/` (ver [Editar el contenido](#editar-el-contenido-pages-cms)).
 
 ```
 index.html              portada
@@ -40,11 +40,19 @@ css/
   proyecto.css          páginas de proyecto y simulaciones
 js/
   base.js               tema, navegación, scroll y transiciones (todas las páginas)
-  proyectos.js          datos de los proyectos (tarjetas, enlaces, terminal)
+  proyectos.js          datos de los proyectos (generado desde data/proyectos.json)
   home.js               portada: fuego del fondo, tarjetas y filtros
   doc.js                documentación: índice, código resaltado, diagramas Mermaid
   terminal.js           la terminal de comandos
   sims/*.js             una simulación por proyecto
+data/
+  proyectos.json        proyectos: tarjetas de la portada y terminal
+  portada.json          disponibilidad, Sobre mí, Stack y Trayectoria
+herramientas/
+  generar.py            escribe index.html y js/proyectos.js a partir de data/
+.pages.yml              configuración del panel de Pages CMS
+.github/workflows/
+  contenido.yml         ejecuta generar.py cuando cambia data/
 assets/
   sprites/, juego/      imágenes que usan las simulaciones
   og/                   imágenes de vista previa (1200 × 630)
@@ -62,9 +70,23 @@ python3 -m http.server 8000
 
 y abrir <http://localhost:8000>.
 
+## Editar el contenido (Pages CMS)
+
+Los proyectos y los textos de la portada (disponibilidad, Sobre mí, Stack, Trayectoria y formación) se editan desde un panel, sin tocar el HTML:
+
+1. Entrar en <https://app.pagescms.org> con la cuenta de GitHub.
+2. La primera vez, instalar la aplicación de Pages CMS en GitHub y darle acceso a este repositorio.
+3. Abrir el repositorio, cambiar lo que haga falta en **Proyectos** o **Portada** y guardar.
+
+Al guardar, Pages CMS hace un commit en `main` con el JSON de `data/`. La Action **Generar contenido** ejecuta `herramientas/generar.py`, que reescribe `js/proyectos.js` y las partes de `index.html` que están entre las marcas `<!-- datos:… -->` y `<!-- /datos:… -->`, sube el resultado y vuelve a publicar la web. En uno o dos minutos se ve el cambio.
+
+Sin el panel también vale: editar `data/*.json` y ejecutar `python3 herramientas/generar.py` (o subirlo y que lo haga la Action). **No hay que editar a mano** `js/proyectos.js` ni lo que hay entre las marcas de `index.html`, porque se sobrescribe.
+
+El resto (las páginas de cada proyecto, las simulaciones, los estilos) sigue siendo HTML, CSS y JS normales.
+
 ## Añadir un proyecto
 
-1. Añadir su entrada en `js/proyectos.js` (los campos están explicados al principio del archivo).
+1. Añadir su tarjeta en el panel (**Proyectos**) o en `data/proyectos.json`. Si todavía no tiene página, deja «Página del proyecto» vacía y la tarjeta llevará al repositorio.
 2. Copiar una página de `proyectos/` y cambiar `data-id`, `data-color`, los textos y la simulación.
 3. Añadir la página a `sitemap.xml`.
 

@@ -1,0 +1,237 @@
+# Panel de edición de la web con Pages CMS (https://app.pagescms.org)
+# Al guardar, Pages CMS hace un commit en main con los cambios de data/.
+# Después, la Action .github/workflows/contenido.yml regenera index.html y js/proyectos.js
+# a partir de esos JSON y publica la web (tarda uno o dos minutos).
+
+media:
+  - name: imagenes
+    label: Imágenes
+    input: assets
+    output: /assets
+    categories: [image]
+
+settings:
+  content:
+    merge: true   # conserva los campos del JSON que no aparecen aquí
+
+content:
+  # ─── Proyectos: las tarjetas de la portada ───
+  - name: proyectos
+    label: Proyectos
+    type: file
+    path: data/proyectos.json
+    list: true
+    fields:
+      - name: id
+        label: Identificador
+        type: string
+        required: true
+        description: Único, en minúsculas y sin espacios (por ejemplo «videojuego»). Es el nombre del proyecto en la terminal.
+      - name: nombre
+        label: Nombre
+        type: string
+        required: true
+      - name: tipo
+        label: Línea de arriba
+        type: string
+        description: Por ejemplo «Java · Swing · Física 2D».
+      - name: etapa
+        label: Etiqueta de la esquina
+        type: string
+        description: Por ejemplo «Videojuegos» o «PSP · U1».
+      - name: enDesarrollo
+        label: En desarrollo
+        type: boolean
+      - name: categorias
+        label: Categorías (filtros)
+        type: select
+        options:
+          multiple: true
+          values:
+            - value: psp
+              label: Hilos y procesos (PSP)
+            - value: juegos
+              label: Videojuegos
+            - value: graficos
+              label: Gráficos
+            - value: redes
+              label: Redes
+      - name: color
+        label: Color
+        type: select
+        options:
+          values:
+            - value: acc
+              label: Menta
+            - value: vio
+              label: Violeta
+            - value: amb
+              label: Ámbar
+            - value: ros
+              label: Rosa
+      - name: icono
+        label: Icono
+        type: string
+        description: Icono de Tabler (https://tabler.io/icons), por ejemplo «ti-rocket». Se ve si no hay imagen.
+      - name: visual
+        label: Imagen de la tarjeta (opcional)
+        type: object
+        description: Rellena «Imagen» para una imagen fija, o «Hoja de sprites» y sus números para una animación.
+        fields:
+          - name: imagen
+            label: Imagen
+            type: image
+          - name: girar
+            label: Que la imagen gire
+            type: boolean
+          - name: sprite
+            label: Hoja de sprites (una fila de frames)
+            type: image
+          - name: frames
+            label: Número de frames
+            type: number
+          - name: ancho
+            label: Ancho de un frame (px)
+            type: number
+          - name: alto
+            label: Alto de un frame (px)
+            type: number
+          - name: ms
+            label: Milisegundos por frame
+            type: number
+      - name: resumen
+        label: Resumen
+        type: text
+      - name: etiquetas
+        label: Tecnologías
+        type: string
+        list: true
+      - name: pagina
+        label: Página del proyecto
+        type: string
+        description: Por ejemplo «proyectos/videojuego.html». Si la dejas vacía, la tarjeta lleva al repositorio.
+      - name: repo
+        label: Repositorio en GitHub
+        type: string
+        required: true
+
+  # ─── Portada: textos de Sobre mí, Stack y Trayectoria ───
+  - name: portada
+    label: Portada
+    type: file
+    path: data/portada.json
+    fields:
+      - name: disponibilidad
+        label: Etiqueta de disponibilidad (arriba del nombre)
+        type: string
+      - name: sobre
+        label: Sobre mí (párrafos)
+        type: text
+        list: true
+        description: El primero sale más grande. Para resaltar una palabra, ponla entre <mark> y </mark>.
+      - name: datos
+        label: Datos rápidos (al lado de Sobre mí)
+        type: object
+        list: true
+        fields:
+          - name: clave
+            label: Nombre
+            type: string
+          - name: valor
+            label: Valor
+            type: string
+            description: 'Admite HTML, por ejemplo <span class="chip">React</span>.'
+          - name: ancho
+            label: Ocupa todo el ancho
+            type: boolean
+      - name: estado
+        label: Línea de estado (la del punto verde)
+        type: string
+      - name: stack
+        label: Stack (grupos con barras)
+        type: object
+        list: true
+        fields:
+          - name: titulo
+            label: Título del grupo
+            type: string
+          - name: icono
+            label: Icono
+            type: string
+            description: Icono de Tabler, por ejemplo «ti-code».
+          - name: items
+            label: Tecnologías
+            type: object
+            list: true
+            fields:
+              - name: nombre
+                label: Nombre
+                type: string
+              - name: nivel
+                label: Nivel (0–100, largo de la barra)
+                type: number
+              - name: texto
+                label: Texto del nivel
+                type: string
+                description: Por ejemplo «manejando bien» o «empezando».
+      - name: otros
+        label: Otros conocimientos (chips)
+        type: object
+        list: true
+        fields:
+          - name: texto
+            label: Texto
+            type: string
+          - name: icono
+            label: Icono
+            type: string
+          - name: aprendiendo
+            label: Lo estoy aprendiendo (chip con otro color)
+            type: boolean
+      - name: trayectoria
+        label: Trayectoria
+        type: object
+        list: true
+        fields:
+          - name: fechas
+            label: Fechas
+            type: string
+          - name: titulo
+            label: Título
+            type: string
+          - name: subtitulo
+            label: Subtítulo
+            type: string
+            description: Admite enlaces en HTML.
+          - name: texto
+            label: Texto
+            type: text
+          - name: asignaturas
+            label: Asignaturas
+            type: string
+            list: true
+          - name: momento
+            label: Momento
+            type: select
+            options:
+              values:
+                - value: pasado
+                  label: Ya terminado
+                - value: ahora
+                  label: Ahora (resaltado)
+                - value: siguiente
+                  label: Siguiente paso
+      - name: formacion
+        label: Formación complementaria
+        type: object
+        list: true
+        fields:
+          - name: curso
+            label: Curso
+            type: string
+          - name: donde
+            label: Dónde
+            type: string
+          - name: icono
+            label: Icono
+            type: string

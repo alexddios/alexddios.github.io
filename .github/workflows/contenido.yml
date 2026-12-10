@@ -1,0 +1,43 @@
+# Cuando cambia algo en data/ (por ejemplo, al guardar desde Pages CMS),
+# regenera index.html y js/proyectos.js, los sube y vuelve a publicar la web.
+name: Generar contenido
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/**'
+      - 'herramientas/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write   # para subir los archivos regenerados
+  pages: write      # para pedir que se vuelva a publicar la web
+
+concurrency:
+  group: contenido
+  cancel-in-progress: false
+
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generar desde data/
+        run: python3 herramientas/generar.py
+
+      - name: Subir los cambios y publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then
+            echo "Los archivos ya estaban al día"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Contenido regenerado desde data/"
+          git push
+          # Un push hecho con el token de la Action no siempre dispara la publicación: se pide a mano
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "No se pudo pedir la publicación; saldrá con el siguiente cambio"

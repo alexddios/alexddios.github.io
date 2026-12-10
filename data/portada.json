@@ -1,0 +1,233 @@
+{
+  "disponibilidad": "Disponible para prácticas · 2026–2027",
+  "sobre": [
+    "Elegí DAM porque desde pequeño me ha gustado entender cómo funcionan las cosas por dentro, y el software me pareció el reto perfecto.",
+    "El primer año fue intenso: aprender a pensar en objetos con Java, diseñar bases de datos desde cero, entender por qué Git existe (y agradecerlo mucho) y darme cuenta de que programar es mucho más que escribir código. Me gustó especialmente todo lo relacionado con las <mark>bases de datos</mark> y la <mark>programación orientada a objetos</mark>.",
+    "En segundo he dado el salto a la concurrencia, los sockets y los gráficos en tiempo real, y he aprendido a separar bien las capas de una aplicación. Busco unas prácticas donde aprender de profesionales con experiencia, contribuir en proyectos reales aunque sea en tareas pequeñas y seguir creciendo. No tengo todo el camino claro, pero sí muchas ganas."
+  ],
+  "datos": [
+    {
+      "clave": "estudios",
+      "valor": "CFGS DAM · 2.º curso",
+      "ancho": false
+    },
+    {
+      "clave": "ubicación",
+      "valor": "España",
+      "ancho": false
+    },
+    {
+      "clave": "idiomas",
+      "valor": "3",
+      "ancho": false
+    },
+    {
+      "clave": "busco",
+      "valor": "Prácticas 2026–27",
+      "ancho": false
+    },
+    {
+      "clave": "aprendiendo ahora",
+      "valor": "<span class=\"chip\">React</span>",
+      "ancho": true
+    }
+  ],
+  "estado": "Disponible para prácticas",
+  "stack": [
+    {
+      "titulo": "Lenguajes",
+      "icono": "ti-code",
+      "items": [
+        {
+          "nombre": "Java SE",
+          "nivel": 70,
+          "texto": "manejando bien"
+        },
+        {
+          "nombre": "SQL",
+          "nivel": 60,
+          "texto": "manejando bien"
+        },
+        {
+          "nombre": "HTML5 / CSS3",
+          "nivel": 40,
+          "texto": "básico"
+        },
+        {
+          "nombre": "JavaScript",
+          "nivel": 25,
+          "texto": "empezando"
+        }
+      ]
+    },
+    {
+      "titulo": "Bases de datos",
+      "icono": "ti-database",
+      "items": [
+        {
+          "nombre": "MySQL",
+          "nivel": 62,
+          "texto": "manejando bien"
+        },
+        {
+          "nombre": "Oracle",
+          "nivel": 60,
+          "texto": "manejando bien"
+        },
+        {
+          "nombre": "Diseño ER",
+          "nivel": 58,
+          "texto": "manejando bien"
+        },
+        {
+          "nombre": "JDBC",
+          "nivel": 40,
+          "texto": "básico"
+        }
+      ]
+    },
+    {
+      "titulo": "Concurrencia y gráficos",
+      "icono": "ti-cpu",
+      "items": [
+        {
+          "nombre": "Hilos y sincronización",
+          "nivel": 55,
+          "texto": "en ello"
+        },
+        {
+          "nombre": "Sockets TCP",
+          "nivel": 45,
+          "texto": "básico-medio"
+        },
+        {
+          "nombre": "Swing / Java2D",
+          "nivel": 50,
+          "texto": "en ello"
+        },
+        {
+          "nombre": "Patrón MVP",
+          "nivel": 50,
+          "texto": "en ello"
+        }
+      ]
+    },
+    {
+      "titulo": "Herramientas",
+      "icono": "ti-tool",
+      "items": [
+        {
+          "nombre": "IntelliJ IDEA",
+          "nivel": 60,
+          "texto": "manejando bien"
+        },
+        {
+          "nombre": "DataGrip",
+          "nivel": 55,
+          "texto": "manejando bien"
+        },
+        {
+          "nombre": "Git / GitHub",
+          "nivel": 48,
+          "texto": "básico-medio"
+        },
+        {
+          "nombre": "Terminal Linux",
+          "nivel": 45,
+          "texto": "básico-medio"
+        }
+      ]
+    }
+  ],
+  "otros": [
+    {
+      "texto": "POO · Colecciones",
+      "icono": "ti-brand-java",
+      "aprendiendo": false
+    },
+    {
+      "texto": "XML · XSD",
+      "icono": "ti-file-code",
+      "aprendiendo": false
+    },
+    {
+      "texto": "JSON",
+      "icono": "ti-braces",
+      "aprendiendo": false
+    },
+    {
+      "texto": "Python básico",
+      "icono": "ti-brand-python",
+      "aprendiendo": false
+    },
+    {
+      "texto": "Sprites y doble buffer",
+      "icono": "ti-layers-subtract",
+      "aprendiendo": false
+    },
+    {
+      "texto": "VS Code",
+      "icono": "ti-brand-vscode",
+      "aprendiendo": false
+    },
+    {
+      "texto": "React · aprendiendo",
+      "icono": "ti-brand-react",
+      "aprendiendo": true
+    }
+  ],
+  "trayectoria": [
+    {
+      "fechas": "2025 – 2026",
+      "titulo": "1.º de DAM",
+      "subtitulo": "CFGS Desarrollo de Aplicaciones Multiplataforma",
+      "texto": "Primer contacto serio con la programación: Java y POO, diseño de bases de datos relacionales con MySQL y Oracle, lenguajes de marcas y control de versiones con Git.",
+      "asignaturas": [],
+      "momento": "pasado"
+    },
+    {
+      "fechas": "2026 – 2027 · ahora",
+      "titulo": "2.º de DAM",
+      "subtitulo": "Técnico Superior en DAM · en curso",
+      "texto": "",
+      "asignaturas": [
+        "Programación de servicios y procesos",
+        "Acceso a datos",
+        "Desarrollo de interfaces",
+        "Programación multimedia y dispositivos móviles",
+        "Introducción a los videojuegos",
+        "Sistemas de gestión empresarial",
+        "Inglés profesional",
+        "Itinerario personal para la empleabilidad II",
+        "Sostenibilidad aplicada al sistema productivo",
+        "Proyecto intermodular"
+      ],
+      "momento": "ahora"
+    },
+    {
+      "fechas": "2027",
+      "titulo": "Prácticas en empresa",
+      "subtitulo": "Buscando sitio · <a href=\"#contacto\">¿hablamos?</a>",
+      "texto": "El siguiente paso: aplicar lo aprendido en un equipo real.",
+      "asignaturas": [],
+      "momento": "siguiente"
+    }
+  ],
+  "formacion": [
+    {
+      "curso": "Java Completo",
+      "donde": "Udemy",
+      "icono": "ti-brand-java"
+    },
+    {
+      "curso": "SQL para principiantes",
+      "donde": "YouTube",
+      "icono": "ti-database"
+    },
+    {
+      "curso": "Git para todos",
+      "donde": "freeCodeCamp",
+      "icono": "ti-brand-git"
+    }
+  ]
+}
