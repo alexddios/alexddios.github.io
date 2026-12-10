@@ -21,7 +21,11 @@ jobs:
   generar:
     runs-on: ubuntu-latest
     steps:
+      # El main más reciente, no el commit que la lanzó: si se guardan dos cambios seguidos,
+      # la segunda ejecución ya incluye lo que subió la primera y su push no choca
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Generar desde data/
         run: python3 herramientas/generar.py
