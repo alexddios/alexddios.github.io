@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suma de matrices con hilos — Álex De Dios</title>
+  <meta name="description" content="Suma de matrices en Java con un hilo por fila, start() y join(). Simulación con diagrama temporal en el navegador." />
+  <meta name="theme-color" content="#0d0f12" />
+  <link rel="icon" href="../icon.svg" type="image/svg+xml" />
+  <script>
+    (function () {
+      var t = localStorage.getItem('tema');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      document.documentElement.classList.add('js');
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/proyecto.css" />
+</head>
+<body class="page-project" data-id="matrices" data-color="acc">
+
+<a class="skip" href="#main">Saltar al contenido</a>
+<div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+<div class="grid-bg" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="../" class="logo" aria-label="Inicio"><span class="logo-prompt">~/</span>alex<span class="logo-dot">.</span>deDios<span class="logo-cursor" aria-hidden="true">_</span></a>
+    <a href="../#proyectos" class="nav-back"><i class="ti ti-arrow-left" aria-hidden="true"></i> Proyectos</a>
+    <div class="nav-actions">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Cambiar tema"><i class="ti ti-sun" aria-hidden="true"></i></button>
+      <a href="../CurrículumVitae.pdf" class="btn btn-small nav-cv" download><i class="ti ti-download" aria-hidden="true"></i> CV</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="container p-hero">
+  <p class="crumbs"><a href="../">inicio</a><span class="sep">/</span><a href="../#proyectos">proyectos</a><span class="sep">/</span><span>suma-matrices</span></p>
+  <p class="p-eyebrow">Programación de servicios y procesos · U1 · Test</p>
+  <h1 class="p-title">Suma de matrices<br><span>con hilos</span></h1>
+  <p class="p-lead">
+    Un ejercicio corto para practicar lo básico de los hilos: se suman dos matrices lanzando <strong>un hilo por cada fila</strong> del resultado,
+    y el hilo principal espera a todos con <code>join()</code> antes de escribir el resultado. Sin interfaz: solo consola.
+  </p>
+  <div class="p-actions">
+    <a href="#simulacion" class="btn btn-primary"><i class="ti ti-player-play" aria-hidden="true"></i> Probar la simulación</a>
+    <a href="https://github.com/alexddios/DAM/tree/main/Segundo%20curso/MisProyectos/tst-matrix-threads" target="_blank" rel="noopener" class="btn btn-ghost"><i class="ti ti-brand-github" aria-hidden="true"></i> Ver el código</a>
+    <a href="https://github.com/alexddios/DAM/blob/main/Segundo%20curso/MisProyectos/Documentacion/U1%20-%20TST%20-%20Suma%20de%20matrices%20con%20hilos.md" target="_blank" rel="noopener" class="btn btn-ghost"><i class="ti ti-file-text" aria-hidden="true"></i> Documentación original</a>
+  </div>
+  <dl class="p-facts">
+    <div class="p-fact"><dt>lenguaje</dt><dd>Java 25 · consola</dd></div>
+    <div class="p-fact"><dt>clases</dt><dd>4 archivos</dd></div>
+    <div class="p-fact"><dt>hilos</dt><dd>1 por fila + main</dd></div>
+    <div class="p-fact"><dt>sincronización</dt><dd>solo join()</dd></div>
+  </dl>
+</section>
+
+<section class="container sim" id="simulacion">
+  <div class="sim-head">
+    <h2><i class="ti ti-grid-dots" aria-hidden="true"></i> Simulación</h2>
+    <p class="sim-note">// Las celdas se pueden editar. Cada suma tarda un poco a propósito, para que se vea a los hilos trabajar y en qué orden acaban.</p>
+  </div>
+
+  <div class="sim-shell" id="mx-sim">
+    <div>
+      <div class="mx-ops">
+        <div class="mx-mat"><span>A</span><div class="mx-grid" id="mx-a"></div></div>
+        <span class="mx-sign">+</span>
+        <div class="mx-mat"><span>B</span><div class="mx-grid" id="mx-b"></div></div>
+        <span class="mx-sign">=</span>
+        <div class="mx-mat"><span>C</span>
+          <div class="mx-cwrap"><div class="mx-grid" id="mx-c"></div><div class="mx-hilos" id="mx-hilos"></div></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:1rem">
+        <p class="panel-title"><i class="ti ti-timeline" aria-hidden="true"></i> Los hilos en el tiempo</p>
+        <div class="gantt" id="mx-gantt"></div>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--acc)"></i> run(): suma su fila</span>
+          <span><i class="sw" style="background:var(--amb)"></i> main bloqueado en join()</span>
+          <span><i class="sw" style="background:var(--text-soft)"></i> main imprime o lanza</span>
+          <span><i class="sw" style="background:var(--ros)"></i> excepción</span>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:1rem">
+        <p class="panel-title"><i class="ti ti-terminal-2" aria-hidden="true"></i> Consola · java -cp out Main</p>
+        <div class="log" id="mx-consola" style="height:230px;max-height:none"><p class="l-dim">// pulsa ejecutar()</p></div>
+      </div>
+    </div>
+
+    <div class="sim-side">
+      <div class="panel">
+        <button type="button" class="sbtn primary" id="mx-run" style="width:100%;justify-content:center"><i class="ti ti-player-play"></i> ejecutar()</button>
+        <span class="mini-label" style="margin-top:1rem">sumar()</span>
+        <div class="seg" id="mx-modo">
+          <button type="button" data-modo="separados" aria-pressed="true">Bucles separados</button>
+          <button type="button" data-modo="juntos" aria-pressed="false">Mismo bucle</button>
+        </div>
+        <p class="ctrl-help" id="mx-modo-nota" style="margin:.45rem 0 .9rem">Como en SumaMatrices.sumar(): primero se arrancan todos y después se espera a todos. Las filas se suman a la vez.</p>
+        <div class="field-row">
+          <label class="field"><span>filas (hilos)</span><input class="num" id="mx-filas" type="number" min="1" max="6" value="3" /></label>
+          <label class="field"><span>columnas</span><input class="num" id="mx-cols" type="number" min="1" max="6" value="3" /></label>
+        </div>
+        <div class="ctrl" style="margin-top:.8rem">
+          <div class="ctrl-top"><label for="mx-ms">trabajo por celda</label><output for="mx-ms">250 ms</output></div>
+          <input type="range" id="mx-ms" min="50" max="800" step="50" value="250" />
+        </div>
+        <div class="btn-row">
+          <button type="button" class="sbtn sm" id="mx-ejemplo"><i class="ti ti-123"></i> 1, 2, 3…</button>
+          <button type="button" class="sbtn sm" id="mx-azar"><i class="ti ti-dice-5"></i> Al azar</button>
+        </div>
+        <label class="check" style="margin-top:.9rem"><input type="checkbox" id="mx-bcorta" /> B con una fila menos</label>
+      </div>
+
+      <div class="panel">
+        <p class="panel-title"><i class="ti ti-chart-dots" aria-hidden="true"></i> Resultado</p>
+        <dl class="stats">
+          <div><dt>tamaño</dt><dd id="mx-dim">3 × 3</dd></div>
+          <div><dt>tiempo total</dt><dd id="mx-tiempo">—</dd></div>
+          <div><dt>orden en que acaban</dt><dd id="mx-orden">—</dd></div>
+        </dl>
+        <ul class="mx-hist" id="mx-historial"></ul>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<section class="doc-wrap">
+  <div class="container doc-layout">
+    <aside class="toc" aria-label="Índice">
+      <p class="toc-title">En esta página</p>
+      <ol id="toc-list"></ol>
+    </aside>
+
+    <article class="doc">
+      <h2 id="que-hace">Qué hace</h2>
+      <ul>
+        <li>Define dos matrices de 3 × 3, <strong>A</strong> y <strong>B</strong>, con los mismos valores (del 1 al 9), y las escribe en la consola.</li>
+        <li>Calcula <strong>C = A + B</strong> con <strong>3 hilos</strong>, uno por fila.</li>
+        <li>El hilo <code>main</code> espera a que terminen los 3 y escribe C.</li>
+      </ul>
+      <pre class="ascii">      A             B               C
+| 1  2  3 |   | 1  2  3 |   |  2   4   6 |
+| 4  5  6 | + | 4  5  6 | = |  8  10  12 |
+| 7  8  9 |   | 7  8  9 |   | 14  16  18 |</pre>
+      <p>Cada celda del resultado es la suma de las celdas en la misma posición (<code>c[i][j] = a[i][j] + b[i][j]</code>), así que cada fila <strong>no depende de las demás</strong>: se pueden calcular todas a la vez y en cualquier orden. Por eso el problema se reparte bien entre hilos.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Archivo</th><th>Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td><code>Main.java</code></td><td>Punto de entrada: <code>new SumaMatrices().ejecutar()</code>.</td></tr>
+          <tr><td><code>SumaMatrices.java</code></td><td><strong>Organiza</strong>: guarda las matrices, lanza los hilos y muestra el resultado.</td></tr>
+          <tr><td><code>SumaFila.java</code></td><td><strong>Calcula</strong>: el trabajo de un hilo, sumar una fila.</td></tr>
+          <tr><td><code>Matriz.java</code></td><td><strong>Imprime</strong> una matriz en la consola.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2 id="sumafila">SumaFila: el trabajo de un hilo</h2>
+<pre data-lang="java" data-file="SumaFila.java">
+public class SumaFila implements Runnable {
+    private int[][] matrizA;
+    private int[][] matrizB;
+    private int[][] matrizC;
+    private int fila;
+
+    public SumaFila(int[][] matrizA, int[][] matrizB, int[][] matrizC, int fila) {
+        this.matrizA = matrizA;
+        this.matrizB = matrizB;
+        this.matrizC = matrizC;
+        this.fila = fila;
+    }
+
+    @Override
+    public void run() {
+        for (int j = 0; j < matrizA[0].length; j++) {
+            matrizC[fila][j] = matrizA[fila][j] + matrizB[fila][j];
+        }
+    }
+}
+</pre>
+      <ul>
+        <li><code>SumaFila</code> <strong>implementa <code>Runnable</code></strong>: define el trabajo, pero no es un hilo. El hilo se crea aparte con <code>new Thread(...)</code>.</li>
+        <li>Las matrices no se copian: todos los hilos reciben una referencia a las mismas.</li>
+        <li>Llamar a <code>run()</code> directamente ejecutaría el código en <code>main</code>, sin crear ningún hilo. Lo que crea el hilo es <code>start()</code>.</li>
+      </ul>
+
+      <h2 id="sumar">sumar(): primero todos los start(), después todos los join()</h2>
+<pre data-lang="java" data-file="SumaMatrices.java · sumar()">
+public int[][] sumar() throws InterruptedException {
+    Thread[] hilos = new Thread[matrizA.length];
+
+    for (int i = 0; i < hilos.length; i++) {
+        hilos[i] = new Thread(new SumaFila(matrizA, matrizB, matrizC, i));
+        hilos[i].start();
+    }
+
+    for (int i = 0; i < hilos.length; i++) {
+        hilos[i].join();
+    }
+
+    return matrizC;
+}
+</pre>
+      <p>
+        Son <strong>dos bucles separados</strong> a propósito. Si <code>start()</code> y <code>join()</code> fueran en el mismo bucle, <code>main</code> esperaría a cada hilo
+        antes de crear el siguiente: las filas se sumarían una detrás de otra y no habría nada en paralelo.
+      </p>
+      <div class="table-wrap"><table>
+        <thead><tr><th></th><th>Bucles separados</th><th>Mismo bucle</th></tr></thead>
+        <tbody>
+          <tr><td>Hilos trabajando a la vez</td><td>Todos</td><td>Uno</td></tr>
+          <tr><td>Tiempo total</td><td>≈ lo que tarda el hilo más lento</td><td>≈ la suma de todos</td></tr>
+          <tr><td>Resultado</td><td colspan="2">El mismo: los dos son correctos, pero el segundo no aprovecha los hilos</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout">
+        <i class="ti ti-timeline" aria-hidden="true"></i>
+        <p>En el <a href="#simulacion">diagrama temporal</a> se ve la diferencia: con bucles separados las barras de los hilos van una encima de otra; en el mismo bucle, en escalera.</p>
+      </div>
+      <pre class="ascii">main:    imprime A y B → lanza hilo 0, 1 y 2 → join(0) join(1) join(2) ··· → imprime C
+hilo i:                   suma la fila i → escribe c[i][...] → termina</pre>
+
+      <h2 id="sincronizar">¿Por qué no hace falta sincronizar?</h2>
+      <ul>
+        <li><strong>A y B</strong> solo se leen. Leer a la vez desde varios hilos no da problemas.</li>
+        <li><strong>C</strong> se escribe, pero <strong>cada hilo escribe en una fila distinta</strong>: nunca hay dos tocando la misma posición, así que no hay condición de carrera.</li>
+        <li><strong><code>join()</code> garantiza la visibilidad</strong>: todo lo que escribió un hilo antes de terminar se ve después del <code>join()</code> (la relación <em>happens-before</em>). Por eso <code>main</code> ve los valores de C sin <code>volatile</code> ni <code>synchronized</code>.</li>
+      </ul>
+      <p>El orden en que terminan los hilos cambia en cada ejecución, pero la salida es <strong>siempre la misma</strong>: los hilos no escriben en la consola y C solo se imprime cuando han terminado todos. Como no se les pone nombre, Java los llama <code>Thread-0</code>, <code>Thread-1</code> y <code>Thread-2</code>.</p>
+
+      <h2 id="tamanos">Tamaños de las matrices</h2>
+      <p>El programa <strong>no comprueba</strong> que A y B tengan el mismo tamaño. Con las de ejemplo no importa, pero con otras:</p>
+      <ul>
+        <li>Si <strong>B tiene menos filas o columnas</strong>, el hilo afectado lanza <code>ArrayIndexOutOfBoundsException</code> y termina. Los demás siguen, y C se imprime incompleta. Se puede probar con la opción <em>B con una fila menos</em>.</li>
+        <li>Si <strong>B es más grande</strong>, lo que sobra se ignora.</li>
+        <li>Si <strong>A no tiene filas</strong>, el constructor falla al leer <code>matrizA[0]</code>.</li>
+      </ul>
+
+      <h2 id="salida">Salida y ejecución</h2>
+      <pre class="ascii">Matriz A:
+1 2 3
+4 5 6
+7 8 9
+
+Matriz B:
+1 2 3
+4 5 6
+7 8 9
+
+Matriz C:
+2 4 6
+8 10 12
+14 16 18</pre>
+      <p><code>Main</code> es un <em>main de instancia</em> sin declarar la clase (JEP 512), así que hace falta <strong>JDK 25</strong> o superior.</p>
+<pre data-lang="bash" data-file="terminal">
+javac -d out src/*.java
+java -cp out Main
+</pre>
+    </article>
+  </div>
+</section>
+
+<nav class="container p-next" id="p-next" aria-label="Otros proyectos"></nav>
+
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <p><strong>Álex De Dios</strong> · © <span id="year">2026</span> · Hecho a mano con HTML, CSS y JS.</p>
+    <a href="../" class="to-top">volver al portfolio <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+  </div>
+</footer>
+
+<script src="../js/base.js"></script>
+<script src="../js/proyectos.js"></script>
+<script src="../js/doc.js"></script>
+<script src="../js/sims/matrices.js"></script>
+</body>
+</html>

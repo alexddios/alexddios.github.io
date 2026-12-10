@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Animaciones con sprites — Álex De Dios</title>
+  <meta name="description" content="Diez animaciones de hojas de sprites en Java Swing, cada una con su propio hilo, con arquitectura MVP. Simulación e inspector de hojas en el navegador." />
+  <meta name="theme-color" content="#0d0f12" />
+  <link rel="icon" href="../icon.svg" type="image/svg+xml" />
+  <script>
+    (function () {
+      var t = localStorage.getItem('tema');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      document.documentElement.classList.add('js');
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/proyecto.css" />
+</head>
+<body class="page-project" data-id="animaciones" data-color="ros">
+
+<a class="skip" href="#main">Saltar al contenido</a>
+<div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+<div class="grid-bg" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="../" class="logo" aria-label="Inicio"><span class="logo-prompt">~/</span>alex<span class="logo-dot">.</span>deDios<span class="logo-cursor" aria-hidden="true">_</span></a>
+    <a href="../#proyectos" class="nav-back"><i class="ti ti-arrow-left" aria-hidden="true"></i> Proyectos</a>
+    <div class="nav-actions">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Cambiar tema"><i class="ti ti-sun" aria-hidden="true"></i></button>
+      <a href="../CurrículumVitae.pdf" class="btn btn-small nav-cv" download><i class="ti ti-download" aria-hidden="true"></i> CV</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="container p-hero">
+  <p class="crumbs"><a href="../">inicio</a><span class="sep">/</span><a href="../#proyectos">proyectos</a><span class="sep">/</span><span>animaciones</span></p>
+  <p class="p-eyebrow">Introducción a los videojuegos · Tema 2</p>
+  <h1 class="p-title">Animaciones<br><span>con sprites</span></h1>
+  <p class="p-lead">
+    Diez animaciones a partir de hojas de sprites en una rejilla de 5 × 2. Cada una tiene <strong>su propio hilo</strong> y avanza de frame a su ritmo,
+    mientras la vista repinta unas 60 veces por segundo. La idea principal: <strong>el modelo solo maneja números y las imágenes solo existen en la vista.</strong>
+  </p>
+  <div class="p-actions">
+    <a href="#simulacion" class="btn btn-primary"><i class="ti ti-player-play" aria-hidden="true"></i> Ver la simulación</a>
+    <a href="https://github.com/alexddios/DAM/tree/main/Segundo%20curso/Introduccion%20a%20los%20videojuegos/AnimacionesSprites/Animaciones" target="_blank" rel="noopener" class="btn btn-ghost"><i class="ti ti-brand-github" aria-hidden="true"></i> Ver el código</a>
+  </div>
+  <dl class="p-facts">
+    <div class="p-fact"><dt>lenguaje</dt><dd>Java · Swing / AWT</dd></div>
+    <div class="p-fact"><dt>arquitectura</dt><dd>MVP + inyección</dd></div>
+    <div class="p-fact"><dt>hilos</dt><dd>10 animaciones + vista</dd></div>
+    <div class="p-fact"><dt>hojas</dt><dd>4 hojas, 38 frames</dd></div>
+  </dl>
+</section>
+
+<section class="container sim" id="simulacion">
+  <div class="sim-head">
+    <h2><i class="ti ti-movie" aria-hidden="true"></i> Simulación</h2>
+    <p class="sim-note">// Las mismas 10 animaciones de Presenter.java, con las mismas hojas y milisegundos. Cada una avanza con su propio temporizador.</p>
+  </div>
+
+  <div class="sim-shell">
+    <div class="sim-stage" id="anim-stage" style="aspect-ratio: 5 / 2.6;">
+      <canvas id="anim" aria-label="Rejilla de 5 por 2 con las diez animaciones"></canvas>
+    </div>
+    <div class="sim-side">
+      <div class="panel">
+        <p class="panel-title"><i class="ti ti-player-play" aria-hidden="true"></i> ControlPanel</p>
+        <div class="btn-row">
+          <button type="button" class="sbtn primary" id="a-iniciar"><i class="ti ti-player-play"></i> Iniciar</button>
+          <button type="button" class="sbtn" id="a-parar"><i class="ti ti-player-stop"></i> Parar</button>
+        </div>
+        <div class="ctrl" style="margin-top:1rem">
+          <div class="ctrl-top"><label for="a-vel">velocidad global</label><output for="a-vel">× 1</output></div>
+          <input type="range" id="a-vel" min="0.25" max="3" step="0.25" value="1" />
+          <p class="ctrl-help">Extra de la web: divide los milisegundos de todas las animaciones.</p>
+        </div>
+        <label class="check"><input type="checkbox" id="a-datos" checked /> Ver hoja, ms y frame</label>
+      </div>
+      <div class="panel">
+        <p class="panel-title"><i class="ti ti-chart-dots" aria-hidden="true"></i> Estado</p>
+        <dl class="stats">
+          <div><dt>estado</dt><dd id="a-estado">Parado</dd></div>
+          <div><dt>hilos en marcha</dt><dd id="a-hilos">0 de 10</dd></div>
+          <div><dt>fps de la vista</dt><dd id="a-fps">0</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:1rem">
+    <p class="panel-title"><i class="ti ti-zoom-scan" aria-hidden="true"></i> Inspector de hojas · cómo se recorta cada frame</p>
+    <div class="grid-2" style="gap:1.25rem;align-items:start">
+      <div>
+        <div class="ctrl">
+          <label class="mini-label" for="insp-hoja">hoja del catálogo</label>
+          <select id="insp-hoja" class="sel">
+            <option value="Fuego" selected>Fuego · Flame.png · 4 × 4 · 14 pasos</option>
+            <option value="Mujer">Mujer · mujer.png · 12 × 1 · 12 pasos</option>
+            <option value="Explosion">Explosion · explosion.png · 8 × 1 · 8 pasos</option>
+            <option value="Pato">Pato · pato.png · 1 × 4 · 4 pasos</option>
+          </select>
+        </div>
+        <div style="background:#0b0b0d;border-radius:var(--radius-sm);padding:.6rem;display:grid;place-items:center;overflow:hidden">
+          <canvas id="insp" aria-label="Hoja de sprites completa con su rejilla"></canvas>
+        </div>
+        <p class="ctrl-help" style="margin-top:.5rem">El recuadro marca el frame que está pintando la primera animación de esa hoja. Las casillas tachadas sobran: la hoja tiene más huecos que pasos.</p>
+      </div>
+      <pre class="log" id="insp-formula" style="max-height:none;min-height:100%"></pre>
+    </div>
+  </div>
+</section>
+
+<section class="doc-wrap">
+  <div class="container doc-layout">
+    <aside class="toc" aria-label="Índice">
+      <p class="toc-title">En esta página</p>
+      <ol id="toc-list"></ol>
+    </aside>
+
+    <article class="doc">
+      <h2 id="que-hace">Qué hace</h2>
+      <p>
+        Práctica del Tema 2 de <em>Introducción a los videojuegos</em>. Una ventana con una rejilla de 5 × 2 celdas y dos botones, <strong>Iniciar</strong> y <strong>Parar</strong>.
+        En cada celda se anima una hoja de sprites. Hay cuatro hojas, pero diez animaciones: varias usan la misma hoja con distinta velocidad.
+      </p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Hoja</th><th>Archivo</th><th>Rejilla</th><th>Pasos</th><th>Animaciones (ms por frame)</th></tr></thead>
+        <tbody>
+          <tr><td>Pato</td><td><code>pato.png</code></td><td>1 × 4</td><td>4</td><td>80 · 120 · 200</td></tr>
+          <tr><td>Explosion</td><td><code>explosion.png</code></td><td>8 × 1</td><td>8</td><td>100 · 150</td></tr>
+          <tr><td>Fuego</td><td><code>Flame.png</code></td><td>4 × 4</td><td>14</td><td>50 · 80 · 120</td></tr>
+          <tr><td>Mujer</td><td><code>mujer.png</code></td><td>12 × 1</td><td>12</td><td>150 · 250</td></tr>
+        </tbody>
+      </table></div>
+      <p>El mismo proyecto incluye un segundo programa, el <a href="videojuego.html">videojuego de naves</a>, que reutiliza el catálogo y las hojas de sprites.</p>
+
+      <h2 id="estructura">Estructura</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Paquete</th><th>Qué contiene</th></tr></thead>
+        <tbody>
+          <tr><td><code>assets</code></td><td><code>Catalogo</code> (id → datos de cada hoja) y <code>HojaInfo</code> (ruta, columnas, filas y pasos). Solo datos, sin imágenes.</td></tr>
+          <tr><td><code>model</code></td><td><code>Modelo</code> y <code>SpriteAnimation</code>: cada animación guarda el id de su hoja, sus pasos y su frame actual, y tiene un hilo que avanza de frame.</td></tr>
+          <tr><td><code>presenter</code></td><td><code>Presenter</code>: crea las animaciones, conecta vista y modelo y pasa a la vista un <code>AnimacionDTO</code> (hoja y frame) por animación.</td></tr>
+          <tr><td><code>view</code></td><td><code>View</code> (ventana, hilo de repintado y botones), <code>SpriteSheet</code> (carga y recorta cada hoja), <code>ViewPanel</code> (lienzo con doble buffer) y <code>ControlPanel</code>.</td></tr>
+          <tr><td><code>res</code></td><td>Las hojas de sprites en PNG.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="diagram">
+<pre class="mermaid">
+classDiagram
+    direction LR
+    class Main
+    class Catalogo {
+        -Map~String,HojaInfo~ assets
+        +registrar(id, ruta, columnas, filas, pasos)
+        +get(id) HojaInfo
+        +getAssetIds() ArrayList
+    }
+    class HojaInfo {
+        &lt;&lt;record&gt;&gt;
+        ruta
+        columnas
+        filas
+        pasos
+    }
+    class Modelo {
+        -List~SpriteAnimation~ animaciones
+        +crearAnimacion(id, ms)
+    }
+    class SpriteAnimation {
+        -volatile int frameActual
+        -volatile boolean running
+        +start()
+        +stop()
+        +run()
+    }
+    class Presenter
+    class View {
+        -Map~String,SpriteSheet~ hojas
+        +run()
+        +actionPerformed(e)
+    }
+    class SpriteSheet {
+        -BufferedImage[] subImages
+        +getFrame(n) BufferedImage
+    }
+    Main ..> Catalogo
+    Catalogo *-- HojaInfo
+    Modelo --> Catalogo
+    View --> Catalogo
+    Modelo *-- SpriteAnimation
+    Presenter --> Modelo
+    Presenter --> View
+    View *-- SpriteSheet
+</pre>
+      </div>
+      <p class="diagram-cap">El catálogo se crea en <code>Main</code> y se inyecta al modelo y a la vista. El modelo solo le pide los pasos; la vista, las rutas para cargar las imágenes.</p>
+
+      <h2 id="catalogo">El catálogo</h2>
+      <p>
+        Es la lista de hojas que existen y cómo son, como el <code>AssetCatalog</code> del motor del profesor. No guarda ninguna imagen: solo
+        <strong>id → ruta, columnas, filas y pasos</strong>. Lo rellena <code>Main</code>:
+      </p>
+<pre data-lang="java" data-file="Main.java">
+Catalogo catalogo = new Catalogo();
+//                  id           ruta                 col  fil  pasos
+catalogo.registrar("Explosion", "res/explosion.png",  8,   1,   8);
+catalogo.registrar("Pato",      "res/pato.png",       1,   4,   4);
+catalogo.registrar("Fuego",     "res/Flame.png",      4,   4,   14);
+catalogo.registrar("Mujer",     "res/mujer.png",      12,  1,   12);
+</pre>
+      <p><code>registrar()</code> lanza una excepción si el id ya existe (un <code>put</code> lo sobrescribiría sin avisar) y <code>get()</code> si no existe.</p>
+
+      <h2 id="recorte">Recortar una hoja</h2>
+      <p>
+        <code>SpriteSheet</code> carga el PNG y recorta <strong>todos los frames una sola vez</strong>, en el constructor. Después <code>getFrame(n)</code> solo devuelve
+        el que ya está recortado, sin crear objetos nuevos en cada repintado. Antes de recortar comprueba que la hoja cuadra:
+      </p>
+      <ol>
+        <li>Que la imagen se puede leer. <code>ImageIO</code> devuelve <code>null</code> (sin excepción) con formatos que no entiende, como WebP.</li>
+        <li>Que se divide en frames iguales: el resto de dividir los píxeles entre columnas y filas tiene que ser 0.</li>
+        <li>Que los pasos están entre 1 y columnas × filas (la hoja de fuego tiene 16 huecos pero solo 14 frames).</li>
+      </ol>
+<pre data-lang="java" data-file="view/SpriteSheet.java">
+this.spriteWidth = image.getWidth() / columnas;
+this.spriteHeight = image.getHeight() / filas;
+
+this.subImages = new BufferedImage[pasos];
+for (int n = 0; n < subImages.length; n++) {
+    // De número de frame a posición en la rejilla
+    int fila = n / columnas;      // división entera → fila
+    int columna = n % columnas;   // resto → columna
+
+    // De posición en la rejilla a píxeles dentro de la hoja
+    int x = columna * this.spriteWidth;
+    int y = fila * this.spriteHeight;
+    this.subImages[n] = image.getSubimage(x, y, this.spriteWidth, this.spriteHeight);
+}
+</pre>
+      <div class="callout">
+        <i class="ti ti-zoom-scan" aria-hidden="true"></i>
+        <p>El <a href="#simulacion">inspector de la simulación</a> hace exactamente este cálculo en directo con el frame que se está pintando.</p>
+      </div>
+
+      <h2 id="hilos">Un hilo por animación</h2>
+      <p>
+        <code>SpriteAnimation</code> implementa <code>Runnable</code>. Solo guarda números: el id de su hoja, cuántos pasos tiene, en qué frame va y cada cuántos
+        milisegundos avanza. Al arrancar crea su propio hilo:
+      </p>
+<pre data-lang="java" data-file="model/SpriteAnimation.java">
+public void start() {
+    if (!running) {               // evita crear dos hilos
+        running = true;
+        new Thread(this).start();
+    }
+}
+
+public void stop() {
+    running = false;              // el bucle termina y el hilo muere
+}
+
+@Override
+public void run() {
+    while (running) {
+        // En una sola asignación para que frameActual nunca valga "pasos", ni un instante
+        frameActual = (frameActual + 1) % pasos;
+        try {
+            Thread.sleep(msFrames);
+        } catch (InterruptedException e) {
+            running = false;
+        }
+    }
+}
+</pre>
+      <ul>
+        <li><strong><code>frameActual</code> es <code>volatile</code></strong>: lo escribe el hilo de la animación y lo lee el hilo de la vista a través del presentador.</li>
+        <li><strong><code>running</code> también</strong>: lo cambia <code>stop()</code> desde el hilo de los botones y lo lee el bucle de <code>run()</code>.</li>
+        <li>El <strong><code>% pasos</code></strong> en la misma asignación evita que otro hilo lea un frame que no existe entre el <code>+1</code> y la vuelta a 0.</li>
+        <li>Parar no rebobina: la animación se queda en su frame y, al volver a iniciar, sigue desde ahí.</li>
+      </ul>
+
+      <h2 id="vista">La vista y el pintado</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Hilo</th><th>Cuántos</th><th>Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td>Animación</td><td>10</td><td>Avanza su frame y duerme sus milisegundos.</td></tr>
+          <tr><td>Vista</td><td>1</td><td>Cada ~16 ms pide al presentador un <code>AnimacionDTO</code> por animación, saca el frame de su <code>SpriteSheet</code> y pasa la lista de imágenes al lienzo.</td></tr>
+          <tr><td>EDT (Swing)</td><td>1</td><td>Atiende los botones Iniciar y Parar y pinta el <code>Canvas</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <p>
+        <code>ViewPanel</code> es un <code>Canvas</code> que pinta con <strong>doble buffer</strong>: dibuja la rejilla entera en una imagen en memoria y la vuelca de una vez.
+        Sobrescribe <code>update()</code> para que AWT no borre el fondo antes de cada repintado, que es lo que provoca el parpadeo.
+      </p>
+<pre data-lang="java" data-file="view/ViewPanel.java · paint()">
+List&lt;BufferedImage&gt; current = images;            // copia local: la lista puede cambiar a mitad
+if (current == null || getWidth() == 0 || getHeight() == 0) return;
+
+BufferedImage buffer = new BufferedImage(getWidth(), getHeight(), BufferedImage.TYPE_INT_ARGB);
+Graphics gb = buffer.getGraphics();
+gb.setColor(Color.BLACK);
+gb.fillRect(0, 0, getWidth(), getHeight());         // sin esto, los sprites dejarían rastro
+
+int anchoCelda = getWidth() / COLUMNAS;
+int altoCelda = getHeight() / FILAS;
+for (int i = 0; i < current.size(); i++) {
+    int fila = i / COLUMNAS;                          // la misma fórmula que getFrame
+    int columna = i % COLUMNAS;
+    gb.drawImage(current.get(i), columna * anchoCelda, fila * altoCelda, anchoCelda, altoCelda, null);
+}
+gb.dispose();
+g.drawImage(buffer, 0, 0, null);
+</pre>
+
+      <h2 id="botones">Los botones</h2>
+      <p>
+        Siguiendo el MVP de clase, la propia <code>View</code> implementa <code>ActionListener</code>. <code>ControlPanel</code> pone un <code>actionCommand</code> a cada botón y
+        registra la vista como listener; en <code>actionPerformed</code> se mira el comando y se llama al presentador. Sin lambdas.
+      </p>
+
+      <h2 id="detalles">Detalles a tener en cuenta</h2>
+      <div class="callout warn">
+        <i class="ti ti-alert-triangle" aria-hidden="true"></i>
+        <p>Las animaciones se crean todas <strong>antes</strong> de arrancar la vista. El hilo de la vista recorre la lista de animaciones y, si se añadiera una mientras tanto, saltaría <code>ConcurrentModificationException</code>.</p>
+      </div>
+      <ul>
+        <li>Las imágenes se cargan con rutas relativas (<code>res/…</code>): el programa se ejecuta desde su carpeta.</li>
+        <li>El proyecto está configurado con <strong>JDK 26</strong> e IntelliJ IDEA, con una configuración de ejecución para cada programa.</li>
+        <li>La versión web encaja cada frame en su celda sin deformarlo y pinta las hojas pequeñas (pato y explosión) sin suavizar, para que se vean los píxeles.</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<nav class="container p-next" id="p-next" aria-label="Otros proyectos"></nav>
+
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <p><strong>Álex De Dios</strong> · © <span id="year">2026</span> · Hecho a mano con HTML, CSS y JS.</p>
+    <a href="../" class="to-top">volver al portfolio <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+  </div>
+</footer>
+
+<script src="../js/base.js"></script>
+<script src="../js/proyectos.js"></script>
+<script src="../js/doc.js"></script>
+<script src="../js/sims/animaciones.js"></script>
+</body>
+</html>

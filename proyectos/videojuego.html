@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Videojuego de naves — Álex De Dios</title>
+  <meta name="description" content="Juego de naves en Java Swing (en desarrollo): física MRUA, un hilo por objeto, torpedos y arquitectura MVP. Se puede jugar en el navegador." />
+  <meta name="theme-color" content="#0d0f12" />
+  <link rel="icon" href="../icon.svg" type="image/svg+xml" />
+  <script>
+    (function () {
+      var t = localStorage.getItem('tema');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      document.documentElement.classList.add('js');
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/proyecto.css" />
+</head>
+<body class="page-project" data-id="videojuego" data-color="ros">
+
+<a class="skip" href="#main">Saltar al contenido</a>
+<div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+<div class="grid-bg" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="../" class="logo" aria-label="Inicio"><span class="logo-prompt">~/</span>alex<span class="logo-dot">.</span>deDios<span class="logo-cursor" aria-hidden="true">_</span></a>
+    <a href="../#proyectos" class="nav-back"><i class="ti ti-arrow-left" aria-hidden="true"></i> Proyectos</a>
+    <div class="nav-actions">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Cambiar tema"><i class="ti ti-sun" aria-hidden="true"></i></button>
+      <a href="../CurrículumVitae.pdf" class="btn btn-small nav-cv" download><i class="ti ti-download" aria-hidden="true"></i> CV</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="container p-hero">
+  <p class="crumbs"><a href="../">inicio</a><span class="sep">/</span><a href="../#proyectos">proyectos</a><span class="sep">/</span><span>videojuego</span></p>
+  <p class="p-eyebrow">Introducción a los videojuegos · Tema 2</p>
+  <h1 class="p-title">Videojuego<br><span>de naves</span></h1>
+  <p class="p-lead">
+    Una nave que gira, acelera y sigue moviéndose por inercia, dispara torpedos y comparte el espacio con otras naves que vuelan solas.
+    Cada objeto se mueve en <strong>su propio hilo</strong> con física de movimiento uniformemente acelerado, y todo sigue el patrón <strong>MVP</strong>.
+  </p>
+
+  <div class="wip">
+    <i class="ti ti-hammer" aria-hidden="true"></i>
+    <p><strong>En desarrollo.</strong> El juego no está terminado: lo voy ampliando en cada práctica. De momento hay movimiento, disparos y naves que vuelan solas; todavía no hay colisiones, puntuación ni final de partida.</p>
+  </div>
+
+  <div class="p-actions">
+    <a href="#simulacion" class="btn btn-primary"><i class="ti ti-player-play" aria-hidden="true"></i> Jugar ahora</a>
+    <a href="https://github.com/alexddios/DAM/tree/main/Segundo%20curso/Introduccion%20a%20los%20videojuegos/AnimacionesSprites/Videojuego" target="_blank" rel="noopener" class="btn btn-ghost"><i class="ti ti-brand-github" aria-hidden="true"></i> Ver el código</a>
+  </div>
+
+  <dl class="p-facts">
+    <div class="p-fact"><dt>lenguaje</dt><dd>Java · Swing / AWT</dd></div>
+    <div class="p-fact"><dt>arquitectura</dt><dd>MVP con interfaces</dd></div>
+    <div class="p-fact"><dt>hilos</dt><dd>1 por objeto + vista</dd></div>
+    <div class="p-fact"><dt>física</dt><dd>MRUA con dt real</dd></div>
+  </dl>
+</section>
+
+<section class="container sim" id="simulacion">
+  <div class="sim-head">
+    <h2><i class="ti ti-device-gamepad-2" aria-hidden="true"></i> Pruébalo</h2>
+    <p class="sim-note">// Versión en JavaScript del mismo motor: cada objeto tiene su "hilo" (un temporizador de 16 ms) y la vista repinta aparte.</p>
+  </div>
+
+  <div class="sim-shell">
+    <div>
+      <div class="sim-stage" id="game-stage" style="aspect-ratio: 16 / 9;">
+        <canvas id="game" tabindex="0" aria-label="Juego de naves. Flechas o A, D, W para moverse y espacio para disparar."></canvas>
+        <span class="stage-badge">mundo con bordes que dan la vuelta</span>
+        <div class="stage-overlay" id="game-overlay">
+          <div>
+            <p id="game-overlay-text">Pulsa jugar para empezar</p>
+            <button type="button" class="btn btn-primary" id="game-start" style="background:var(--c)"><i class="ti ti-player-play" aria-hidden="true"></i> Jugar</button>
+          </div>
+        </div>
+      </div>
+      <div class="touch-pad" aria-label="Mandos táctiles">
+        <div class="btn-row" style="flex:0 0 auto">
+          <button type="button" data-pad="izq" aria-label="Girar a la izquierda"><i class="ti ti-rotate-2"></i></button>
+          <button type="button" data-pad="der" aria-label="Girar a la derecha"><i class="ti ti-rotate-clockwise-2"></i></button>
+        </div>
+        <div class="btn-row" style="flex:0 0 auto">
+          <button type="button" data-pad="fuego" aria-label="Disparar"><i class="ti ti-target"></i></button>
+          <button type="button" data-pad="motor" aria-label="Motor"><i class="ti ti-arrow-big-up"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sim-side">
+      <div class="panel">
+        <p class="panel-title"><i class="ti ti-keyboard" aria-hidden="true"></i> Controles</p>
+        <div class="keys">
+          <div><span class="kbd">←</span><span class="kbd">A</span> girar a la izquierda</div>
+          <div><span class="kbd">→</span><span class="kbd">D</span> girar a la derecha</div>
+          <div><span class="kbd">↑</span><span class="kbd">W</span> encender el motor</div>
+          <div><span class="kbd">espacio</span> disparar un torpedo</div>
+        </div>
+        <div class="btn-row" style="margin-top:1rem">
+          <button type="button" class="sbtn primary" id="g-play"><i class="ti ti-player-play"></i> Continuar</button>
+          <button type="button" class="sbtn" id="g-reset"><i class="ti ti-refresh"></i> Reiniciar</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <p class="panel-title"><i class="ti ti-chart-dots" aria-hidden="true"></i> Estado</p>
+        <dl class="stats">
+          <div><dt>estado</dt><dd id="g-estado">En pausa</dd></div>
+          <div><dt>hilos de objetos</dt><dd id="g-hilos">0</dd></div>
+          <div><dt>velocidad nave</dt><dd id="g-vel">0 px/s</dd></div>
+          <div><dt>ángulo</dt><dd id="g-ang">90°</dd></div>
+          <div><dt>torpedos en vuelo</dt><dd id="g-torp">0</dd></div>
+          <div><dt>disparos</dt><dd id="g-disp">0</dd></div>
+          <div><dt>fps de la vista</dt><dd id="g-fps">0</dd></div>
+        </dl>
+        <label class="check" style="margin-top:.9rem"><input type="checkbox" id="g-vectores" /> Ver velocidad y aceleración</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:1rem">
+    <p class="panel-title"><i class="ti ti-adjustments" aria-hidden="true"></i> Constantes.java · cámbialas en directo</p>
+    <div class="grid-3" style="gap:1rem 1.5rem">
+      <div class="ctrl">
+        <div class="ctrl-top"><label for="c-thrust">THRUST</label><output for="c-thrust"></output></div>
+        <input type="range" id="c-thrust" data-const="THRUST" data-unit=" px/s²" min="0" max="800" step="10" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-top"><label for="c-giro">GIRO</label><output for="c-giro"></output></div>
+        <input type="range" id="c-giro" data-const="GIRO" data-unit=" °/s" min="30" max="540" step="10" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-top"><label for="c-vdisp">VELOCIDAD_DISPARO</label><output for="c-vdisp"></output></div>
+        <input type="range" id="c-vdisp" data-const="VELOCIDAD_DISPARO" data-unit=" px/s" min="50" max="900" step="10" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-top"><label for="c-cad">CADENCIA_DISPARO</label><output for="c-cad"></output></div>
+        <input type="range" id="c-cad" data-const="CADENCIA_DISPARO" data-unit=" s" min="0.05" max="1" step="0.05" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-top"><label for="c-vida">VIDA_TORPEDO</label><output for="c-vida"></output></div>
+        <input type="range" id="c-vida" data-const="VIDA_TORPEDO" data-unit=" s" min="0.5" max="6" step="0.5" />
+      </div>
+      <div class="ctrl" style="align-self:end">
+        <button type="button" class="sbtn" id="g-const-reset"><i class="ti ti-restore"></i> Valores originales</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="doc-wrap">
+  <div class="container doc-layout">
+    <aside class="toc" aria-label="Índice">
+      <p class="toc-title">En esta página</p>
+      <ol id="toc-list"></ol>
+    </aside>
+
+    <article class="doc">
+      <h2 id="que-hace">Qué hace</h2>
+      <p>
+        Es el segundo programa de la práctica de sprites (el primero son las <a href="animaciones.html">animaciones</a>), y sobre él voy añadiendo cosas
+        en cada ejercicio. La ventana se abre maximizada y el mundo mide lo mismo que la pantalla. Lo que funciona ahora mismo:
+      </p>
+      <ul>
+        <li><strong>La nave del jugador</strong> gira, enciende el motor y conserva la velocidad cuando se suelta: si no hay empuje, sigue moviéndose por inercia.</li>
+        <li><strong>Torpedos</strong> con la tecla espacio: salen por delante de la nave, con su velocidad más la del disparo, y desaparecen a los 2,5 segundos. Hay una cadencia mínima de 0,25 s entre disparos.</li>
+        <li><strong>Otras naves</strong> (meteoritos) que cruzan la pantalla solas, cada una con su velocidad.</li>
+        <li><strong>El mundo da la vuelta</strong>: lo que sale por un borde aparece por el contrario.</li>
+      </ul>
+
+      <h3 id="estado-del-desarrollo">Estado del desarrollo</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Hecho</th><th>Pendiente</th></tr></thead>
+        <tbody>
+          <tr><td>Giro, empuje e inercia con MRUA</td><td>Colisiones entre la nave, los torpedos y los meteoritos</td></tr>
+          <tr><td>Constantes de la nave en una clase aparte</td><td>Puntuación y vidas</td></tr>
+          <tr><td>Torpedos con vida limitada y cadencia mínima</td><td>Final de partida y reinicio</td></tr>
+          <tr><td>Clase abstracta <code>DinamicObject</code> con <code>Nave</code>, <code>Torpedo</code> y <code>Meteorito</code></td><td>Sonido y más tipos de enemigos</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2 id="arquitectura">Arquitectura MVP</h2>
+      <p>La idea que sigue todo el proyecto: <strong>el modelo solo maneja números; las imágenes solo existen en la vista.</strong></p>
+      <div class="mvp">
+        <div class="mvp-box"><h4>Modelo</h4><p>Posiciones, velocidades, ángulos y tamaños. De cada objeto solo guarda el <em>id</em> de su imagen.</p></div>
+        <div class="mvp-box"><h4>Presentador</h4><p>Crea la nave y los meteoritos, traduce las teclas en órdenes y pasa a la vista un <code>DinamicObjectDTO</code> por objeto.</p></div>
+        <div class="mvp-box"><h4>Vista</h4><p>Carga las imágenes del <code>Catalogo</code>, escucha el teclado y repinta el lienzo con doble buffer.</p></div>
+      </div>
+
+      <pre class="ascii">Videojuego/src/
+├── Main.java                 crea Catalogo, Modelo, View y Presenter y los conecta
+├── assets/
+│   ├── Catalogo.java         id → datos de cada imagen (ruta, columnas, filas, pasos)
+│   └── HojaInfo.java         record con esos datos
+├── model/
+│   ├── DinamicObject.java    clase abstracta: hilo propio + física
+│   ├── Nave.java             la nave del jugador: empuje y giro
+│   ├── Torpedo.java          vive unos segundos y desaparece
+│   ├── Meteorito.java        vuela solo por inercia
+│   ├── DatosDinamicObject    record con el estado físico (posición, velocidad, aceleración, ángulo)
+│   └── Modelo.java           la nave, la lista de meteoritos y la de torpedos
+├── presenter/
+│   ├── Presenter.java        conecta todo y calcula los disparos
+│   ├── Constantes.java       valores de la nave y del torpedo
+│   └── DinamicObjectDTO      lo que viaja a la vista: imagen, x, y, ángulo y tamaño
+└── view/
+    ├── View.java             ventana, hilo de repintado y teclado
+    ├── ViewPanel.java        Canvas con doble buffer
+    ├── SpriteSheet.java      carga y recorta las imágenes
+    └── Sprite.java           record: imagen + dónde pintarla</pre>
+
+      <p><code>Main</code> es el único sitio donde se configura qué imágenes hay. Rellena el catálogo, calcula el tamaño del mundo a partir de la pantalla y se lo pasa al modelo y a la vista para que siempre coincidan. Ninguna clase crea sus propias dependencias.</p>
+
+      <h2 id="jerarquia">La jerarquía de objetos</h2>
+      <p>
+        Todo lo que se mueve hereda de <code>DinamicObject</code>, una clase abstracta con el hilo y la física. Las hijas solo cambian lo que
+        las diferencia sobrescribiendo tres métodos que en la base devuelven valores neutros:
+      </p>
+      <div class="diagram">
+<pre class="mermaid">
+classDiagram
+    direction BT
+    class DinamicObject {
+        &lt;&lt;abstract&gt;&gt;
+        -int size
+        -String idImagen
+        -volatile DatosDinamicObject datos
+        -volatile boolean running
+        +start()
+        +stop()
+        +run()
+        -integrar(d) DatosDinamicObject
+        #getEmpuje() double
+        #getGiro() double
+        +haExpirado() boolean
+    }
+    class Nave {
+        -volatile double giro
+        -volatile double empuje
+        +girar(gradosPorSegundo)
+        +empujar(empuje)
+    }
+    class Torpedo {
+        -double vida
+        -long inicio
+        +haExpirado() boolean
+    }
+    class Meteorito
+    class Runnable {
+        &lt;&lt;interface&gt;&gt;
+    }
+    DinamicObject ..|> Runnable
+    Nave --|> DinamicObject
+    Torpedo --|> DinamicObject
+    Meteorito --|> DinamicObject
+</pre>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Clase</th><th>getEmpuje()</th><th>getGiro()</th><th>haExpirado()</th></tr></thead>
+        <tbody>
+          <tr><td><code>DinamicObject</code></td><td>0</td><td>0</td><td>nunca</td></tr>
+          <tr><td><code>Nave</code></td><td>el que pide el jugador</td><td>el que pide el jugador</td><td>nunca</td></tr>
+          <tr><td><code>Torpedo</code></td><td>0 (va por inercia)</td><td>0</td><td>tras <code>VIDA_TORPEDO</code> segundos</td></tr>
+          <tr><td><code>Meteorito</code></td><td>0</td><td>0</td><td>nunca</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2 id="fisica">La física: MRUA con tiempo real</h2>
+      <p>
+        Cada objeto calcula en cada paso <strong>cuánto tiempo ha pasado de verdad</strong> (<code>dt</code>) y mueve el objeto con las ecuaciones del
+        movimiento rectilíneo uniformemente acelerado. Así la velocidad va en píxeles por segundo y no depende de lo rápido que dé vueltas el hilo.
+      </p>
+      <ol>
+        <li><strong>Aceleración</strong> a partir del empuje y del ángulo: <code>accX = empuje · cos(ángulo)</code> y <code>accY = empuje · sin(ángulo)</code>. Sin empuje no hay aceleración, y la velocidad se mantiene.</li>
+        <li><strong>Velocidad nueva</strong>: <code>v₁ = v₀ + a · dt</code>.</li>
+        <li><strong>Posición nueva</strong> con la velocidad media: <code>x₁ = x₀ + (v₀ + v₁) / 2 · dt</code>.</li>
+        <li><strong>Giro</strong>: <code>ángulo₁ = ángulo₀ + giro · dt</code>.</li>
+        <li><strong>Bordes</strong>: si la posición se sale por un lado, pasa al contrario.</li>
+      </ol>
+<pre data-lang="java" data-file="model/DinamicObject.java · integrar()">
+private DatosDinamicObject integrar(DatosDinamicObject d) {
+    long ahora = System.nanoTime();
+    double dt = Math.min((ahora - d.timeStamp()) / NANOS_POR_SEGUNDO, DT_MAX);
+
+    // Se lee una sola vez: la Nave lo cambia desde otro hilo
+    double empuje = getEmpuje();
+
+    double accX = Math.cos(Math.toRadians(d.angle())) * empuje;
+    double accY = Math.sin(Math.toRadians(d.angle())) * empuje;
+
+    double nuevaVx = d.speedX() + accX * dt;
+    double nuevaVy = d.speedY() + accY * dt;
+
+    double nuevaX = d.posX() + (d.speedX() + nuevaVx) * 0.5 * dt;   // velocidad media
+    double nuevaY = d.posY() + (d.speedY() + nuevaVy) * 0.5 * dt;
+
+    if (nuevaX > anchoMundo) nuevaX = 0;
+    if (nuevaX < 0) nuevaX = anchoMundo;
+    if (nuevaY > altoMundo) nuevaY = 0;
+    if (nuevaY < 0) nuevaY = altoMundo;
+
+    double nuevoAng = d.angle() + getGiro() * dt;
+    return new DatosDinamicObject(ahora, nuevaX, nuevaY, nuevaVx, nuevaVy, accX, accY, nuevoAng);
+}
+</pre>
+      <div class="callout">
+        <i class="ti ti-info-circle" aria-hidden="true"></i>
+        <p><code>DT_MAX</code> (0,5 s) recorta el <code>dt</code> si pasa demasiado tiempo entre dos pasos. Y al reanudar, <code>start()</code> pone el reloj en "ahora" para que la pausa no cuente como un paso enorme y la nave no salga disparada.</p>
+      </div>
+
+      <h2 id="hilos">Hilos y sincronización</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Hilo</th><th>Cuántos</th><th>Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td><code>dinamic-object</code></td><td>uno por objeto</td><td>Cada 16 ms llama a <code>integrar()</code> y comprueba si ha expirado. El de un torpedo termina solo al acabarse su vida.</td></tr>
+          <tr><td><code>videojuego-view</code></td><td>1 (daemon)</td><td>Cada 16 ms pide al presentador los DTO de torpedos, meteoritos y nave, saca sus imágenes y se los pasa al lienzo.</td></tr>
+          <tr><td>EDT (Swing)</td><td>1</td><td>Atiende el teclado y pinta el <code>Canvas</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <p>Cómo se evita que un hilo lea datos a medias:</p>
+      <ul>
+        <li><strong>Un record inmutable para el estado físico.</strong> <code>integrar()</code> no modifica los datos: crea un <code>DatosDinamicObject</code> nuevo y lo asigna a una variable <code>volatile</code>. La vista siempre lee un estado completo, nunca uno con la x nueva y la y vieja.</li>
+        <li><strong>Las órdenes del jugador van aparte.</strong> <code>giro</code> y <code>empuje</code> son <code>volatile</code> y los escribe el EDT; solo el hilo del objeto escribe <code>datos</code>, así no se pierde ninguna orden.</li>
+        <li><strong>El empuje se lee una vez por paso</strong>, para que <code>accX</code> y <code>accY</code> usen el mismo valor aunque el jugador suelte la tecla en medio.</li>
+        <li><strong>Torpedos en una <code>CopyOnWriteArrayList</code>.</strong> Se añaden desde el hilo del teclado mientras la vista recorre la lista; con un <code>ArrayList</code> saltaría <code>ConcurrentModificationException</code>.</li>
+        <li><strong>Primero <code>start()</code> y luego <code>add()</code></strong> al crear un torpedo: si entrara en la lista antes de arrancar, <code>getTorpedos()</code> lo vería "muerto" y lo quitaría.</li>
+      </ul>
+
+      <h2 id="disparo">El disparo</h2>
+      <p>
+        El presentador calcula el torpedo a partir de la nave: sale desde un punto a <code>DISTANCIA_DISPARO</code> píxeles del centro, en la dirección a la que apunta,
+        y con la velocidad de la nave <strong>más</strong> la del disparo. Por eso, si la nave va rápida, los torpedos también.
+      </p>
+<pre data-lang="java" data-file="presenter/Presenter.java · disparar()">
+public void disparar() {
+    long ahora = System.nanoTime();
+    if ((ahora - ultimoDisparo) / 1_000_000_000.0 < Constantes.CADENCIA_DISPARO) {
+        return;                                   // todavía no ha pasado la cadencia
+    }
+    ultimoDisparo = ahora;
+    DinamicObject nave = model.getNave();
+    double rad = Math.toRadians(nave.getAngle());
+
+    double vx = Constantes.VELOCIDAD_DISPARO * Math.cos(rad) + nave.getSpeedX();
+    double vy = Constantes.VELOCIDAD_DISPARO * Math.sin(rad) + nave.getSpeedY();
+
+    double centroX = nave.getX() + Constantes.SIZE / 2.0;
+    double centroY = nave.getY() + Constantes.SIZE / 2.0;
+    double salidaX = centroX + Constantes.DISTANCIA_DISPARO * Math.cos(rad);
+    double salidaY = centroY + Constantes.DISTANCIA_DISPARO * Math.sin(rad);
+
+    model.crearTorpedo("Torpedo",
+            salidaX - Constantes.SIZE_TORPEDO / 2.0, salidaY - Constantes.SIZE_TORPEDO / 2.0,
+            vx, vy, nave.getAngle(), Constantes.SIZE_TORPEDO, Constantes.VIDA_TORPEDO);
+}
+</pre>
+
+      <h2 id="teclado">El teclado</h2>
+      <p>
+        La <code>View</code> implementa <code>KeyListener</code>. Al pulsar una flecha de giro se apunta que está pulsada; al soltarla se mira la contraria:
+        si sigue pulsada se gira hacia ella, y si no, se deja de girar. Así, pasar de izquierda a derecha sin soltar no deja la nave quieta.
+      </p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Tecla</th><th>Al pulsar</th><th>Al soltar</th></tr></thead>
+        <tbody>
+          <tr><td><code>←</code> / <code>A</code></td><td><code>girarIzquierda()</code> → giro −180 °/s</td><td>gira a la derecha si está pulsada; si no, giro 0</td></tr>
+          <tr><td><code>→</code> / <code>D</code></td><td><code>girarDerecha()</code> → giro +180 °/s</td><td>gira a la izquierda si está pulsada; si no, giro 0</td></tr>
+          <tr><td><code>↑</code> / <code>W</code></td><td><code>encenderMotor()</code> → empuje 200 px/s²</td><td><code>apagarMotor()</code>: la velocidad se mantiene</td></tr>
+          <tr><td><code>Espacio</code></td><td><code>disparar()</code></td><td>—</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2 id="pintado">El pintado</h2>
+      <p>
+        El lienzo (<code>ViewPanel</code>, un <code>Canvas</code>) recibe una lista de <code>Sprite</code> ya preparada y pinta con <strong>doble buffer</strong>:
+        todo se dibuja primero en una imagen en memoria y se vuelca de una vez, sin parpadeo. Cada objeto se pinta girando el pincel alrededor de su centro:
+      </p>
+<pre data-lang="java" data-file="view/ViewPanel.java · paint()">
+for (Sprite s : actuales) {
+    Graphics2D g2 = (Graphics2D) gb;
+    AffineTransform original = g2.getTransform();      // guardar cómo estaba el pincel
+    int size = s.dinamicObjectSize();
+    g2.rotate(Math.toRadians(s.dinamicObjectAngulo()),
+            s.dinamicObjectX() + size / 2.0, s.dinamicObjectY() + size / 2.0);
+    g2.drawImage(s.imagen(), s.dinamicObjectX(), s.dinamicObjectY(), size, size, null);
+    g2.setTransform(original);                          // dejarlo como estaba
+}
+</pre>
+      <p>El orden de la lista decide qué queda encima: primero los torpedos, después los meteoritos y la nave del jugador la última.</p>
+
+      <h2 id="constantes">Constantes</h2>
+      <p>Están todas en <code>presenter/Constantes.java</code> para poder ajustarlas desde un solo sitio. En la simulación de arriba se pueden cambiar en directo.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Constante</th><th>Valor</th><th>Qué es</th></tr></thead>
+        <tbody>
+          <tr><td><code>ANGULO</code></td><td>90°</td><td>Ángulo inicial (0 = derecha, 90 = abajo)</td></tr>
+          <tr><td><code>THRUST</code></td><td>200 px/s²</td><td>Empuje del motor mientras se pulsa ↑</td></tr>
+          <tr><td><code>GIRO</code></td><td>180 °/s</td><td>Velocidad de giro</td></tr>
+          <tr><td><code>SIZE</code></td><td>50 px</td><td>Lado del cuadrado de la nave</td></tr>
+          <tr><td><code>SIZE_TORPEDO</code></td><td>20 px</td><td>Lado del torpedo</td></tr>
+          <tr><td><code>VELOCIDAD_DISPARO</code></td><td>300 px/s</td><td>Velocidad de salida respecto a la nave</td></tr>
+          <tr><td><code>DISTANCIA_DISPARO</code></td><td>50 px</td><td>Dónde nace el torpedo, desde el centro de la nave</td></tr>
+          <tr><td><code>VIDA_TORPEDO</code></td><td>2,5 s</td><td>Tiempo hasta que desaparece</td></tr>
+          <tr><td><code>CADENCIA_DISPARO</code></td><td>0,25 s</td><td>Tiempo mínimo entre disparos</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2 id="ejecutar">Ejecutarlo</h2>
+      <p>Hace falta un JDK reciente (el proyecto está configurado con OpenJDK 26) e IntelliJ IDEA. Las imágenes se cargan con rutas relativas (<code>res/…</code>), así que el programa se ejecuta desde su carpeta.</p>
+<pre data-lang="bash" data-file="terminal">
+# desde la carpeta Videojuego
+javac -encoding UTF-8 -d out $(find src -name '*.java')
+java -cp out Main
+</pre>
+      <div class="callout warn">
+        <i class="ti ti-alert-triangle" aria-hidden="true"></i>
+        <p>La versión web reproduce el motor, pero hay dos diferencias: el mundo mide lo que el recuadro de la página (no la pantalla entera) y las imágenes se encajan sin deformarse. El fondo de estrellas es solo decorativo.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<nav class="container p-next" id="p-next" aria-label="Otros proyectos"></nav>
+
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <p><strong>Álex De Dios</strong> · © <span id="year">2026</span> · Hecho a mano con HTML, CSS y JS.</p>
+    <a href="../" class="to-top">volver al portfolio <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+  </div>
+</footer>
+
+<script src="../js/base.js"></script>
+<script src="../js/proyectos.js"></script>
+<script src="../js/doc.js"></script>
+<script src="../js/sims/videojuego.js"></script>
+</body>
+</html>

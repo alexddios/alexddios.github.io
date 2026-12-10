@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Álex De Dios — Desarrollador DAM</title>
-  <meta name="description" content="Portfolio de Álex De Dios, estudiante de 2.º de DAM. Proyectos en Java, bases de datos, concurrencia y videojuegos." />
+  <meta name="description" content="Portfolio de Álex De Dios, estudiante de 2.º de DAM. Proyectos en Java de concurrencia, sockets y videojuegos, con simulaciones en el navegador." />
   <meta name="theme-color" content="#0d0f12" />
   <meta property="og:title" content="Álex De Dios — Desarrollador DAM" />
   <meta property="og:description" content="Proyectos en Java, bases de datos, concurrencia y videojuegos." />
@@ -187,15 +187,15 @@
     <header class="section-head reveal">
       <p class="eyebrow"><span>02</span> Proyectos</p>
       <h2>Lo que he <em>construido hasta ahora</em></h2>
-      <p class="section-sub">Proyectos de DAM y personales. Pulsa una tarjeta para ver cómo está hecho.</p>
+      <p class="section-sub">Proyectos de 2.º de DAM, todos en Java. Cada uno tiene su página con la documentación y una <strong>simulación en el navegador</strong> que funciona igual que el original.</p>
     </header>
 
     <div class="filters reveal" role="group" aria-label="Filtrar proyectos" id="filters">
       <button type="button" class="filter" data-filter="todos" aria-pressed="true">Todos <span class="count"></span></button>
-      <button type="button" class="filter" data-filter="java" aria-pressed="false">Java <span class="count"></span></button>
-      <button type="button" class="filter" data-filter="bd" aria-pressed="false">Bases de datos <span class="count"></span></button>
-      <button type="button" class="filter" data-filter="hilos" aria-pressed="false">Hilos y redes <span class="count"></span></button>
-      <button type="button" class="filter" data-filter="juegos" aria-pressed="false">Juegos y gráficos <span class="count"></span></button>
+      <button type="button" class="filter" data-filter="psp" aria-pressed="false">Servicios y procesos <span class="count"></span></button>
+      <button type="button" class="filter" data-filter="juegos" aria-pressed="false">Videojuegos <span class="count"></span></button>
+      <button type="button" class="filter" data-filter="graficos" aria-pressed="false">Gráficos <span class="count"></span></button>
+      <button type="button" class="filter" data-filter="redes" aria-pressed="false">Redes <span class="count"></span></button>
     </div>
 
     <div class="projects" id="projects" aria-live="polite">
@@ -408,16 +408,8 @@
   </div>
 </footer>
 
-<!-- Detalle de proyecto -->
-<dialog class="modal" id="modal" aria-labelledby="modal-title">
-  <div class="modal-panel">
-    <button type="button" class="icon-btn modal-close" id="modal-close" aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button>
-    <div class="modal-hero" id="modal-hero"></div>
-    <div class="modal-content" id="modal-content"></div>
-  </div>
-</dialog>
-
+<script src="js/base.js"></script>
 <script src="js/proyectos.js"></script>
-<script src="js/main.js"></script>
+<script src="js/home.js"></script>
 </body>
 </html>

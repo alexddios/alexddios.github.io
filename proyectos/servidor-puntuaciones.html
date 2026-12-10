@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Servidor de puntuaciones — Álex De Dios</title>
+  <meta name="description" content="Ranking de puntuaciones en red con sockets TCP en Java: servidor secuencial y multihilo, protocolo de texto y cliente Swing con MVP. Simulación en el navegador." />
+  <meta name="theme-color" content="#0d0f12" />
+  <link rel="icon" href="../icon.svg" type="image/svg+xml" />
+  <script>
+    (function () {
+      var t = localStorage.getItem('tema');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      document.documentElement.classList.add('js');
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/proyecto.css" />
+</head>
+<body class="page-project" data-id="puntuaciones" data-color="acc">
+
+<a class="skip" href="#main">Saltar al contenido</a>
+<div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+<div class="grid-bg" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="../" class="logo" aria-label="Inicio"><span class="logo-prompt">~/</span>alex<span class="logo-dot">.</span>deDios<span class="logo-cursor" aria-hidden="true">_</span></a>
+    <a href="../#proyectos" class="nav-back"><i class="ti ti-arrow-left" aria-hidden="true"></i> Proyectos</a>
+    <div class="nav-actions">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Cambiar tema"><i class="ti ti-sun" aria-hidden="true"></i></button>
+      <a href="../CurrículumVitae.pdf" class="btn btn-small nav-cv" download><i class="ti ti-download" aria-hidden="true"></i> CV</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="container p-hero">
+  <p class="crumbs"><a href="../">inicio</a><span class="sep">/</span><a href="../#proyectos">proyectos</a><span class="sep">/</span><span>servidor-puntuaciones</span></p>
+  <p class="p-eyebrow">Programación de servicios y procesos · U1 · E03</p>
+  <h1 class="p-title">Servidor de<br><span>puntuaciones</span></h1>
+  <p class="p-lead">
+    Un ranking en red: el servidor guarda las <strong>10 mejores puntuaciones</strong> y los clientes las piden y envían otras nuevas por <strong>sockets TCP</strong>
+    con un protocolo de texto. Hay dos servidores, uno <strong>secuencial</strong> y otro <strong>multihilo</strong>, para ver la diferencia.
+  </p>
+  <div class="p-actions">
+    <a href="#simulacion" class="btn btn-primary"><i class="ti ti-player-play" aria-hidden="true"></i> Probar la simulación</a>
+    <a href="https://github.com/alexddios/DAM/tree/main/Segundo%20curso/MisProyectos/e03-basic-score-server" target="_blank" rel="noopener" class="btn btn-ghost"><i class="ti ti-brand-github" aria-hidden="true"></i> Ver el código</a>
+    <a href="https://github.com/alexddios/DAM/blob/main/Segundo%20curso/MisProyectos/Documentacion/U1%20-%20E03%20-%20Servidor%20de%20puntuaciones.md" target="_blank" rel="noopener" class="btn btn-ghost"><i class="ti ti-file-text" aria-hidden="true"></i> Documentación original</a>
+  </div>
+  <dl class="p-facts">
+    <div class="p-fact"><dt>lenguaje</dt><dd>Java 25 · Sockets · Swing</dd></div>
+    <div class="p-fact"><dt>módulos</dt><dd>Servidor + Cliente MVP</dd></div>
+    <div class="p-fact"><dt>red</dt><dd>TCP · puerto 1234</dd></div>
+    <div class="p-fact"><dt>datos</dt><dd>top 10 en scores.txt</dd></div>
+  </dl>
+</section>
+
+<section class="container sim" id="simulacion">
+  <div class="sim-head">
+    <h2><i class="ti ti-network" aria-hidden="true"></i> Simulación</h2>
+    <p class="sim-note">// Los sockets son simulados (cada línea tarda un poco en llegar), pero el protocolo, el ranking y los mensajes son los del original.</p>
+  </div>
+
+  <div id="srv-sim">
+    <div class="srv-grid">
+      <div class="panel">
+        <p class="panel-title"><i class="ti ti-server" aria-hidden="true"></i> Servidor · puerto 1234</p>
+        <div class="seg" id="srv-modo">
+          <button type="button" data-modo="hilos" aria-pressed="true">ThreadScoreServer</button>
+          <button type="button" data-modo="secuencial" aria-pressed="false">ScoreServer</button>
+        </div>
+        <p class="ctrl-help" id="srv-modo-nota" style="margin:.5rem 0 .8rem">Un hilo por cliente: todos reciben respuesta al momento.</p>
+        <div class="btn-row" style="align-items:center;justify-content:space-between">
+          <span class="srv-estado" id="srv-estado" data-on="false">Parado</span>
+          <button type="button" class="sbtn sm" id="srv-toggle"></button>
+        </div>
+        <div class="srv-hilos" id="srv-hilos" aria-live="polite"></div>
+        <div class="srv-logs">
+          <div><span class="mini-label">consola del servidor</span><div class="log" id="srv-consola"></div></div>
+          <div><span class="mini-label">protocolo (lo que viaja por el socket)</span><div class="log" id="srv-cable"></div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <p class="panel-title"><i class="ti ti-trophy" aria-hidden="true"></i> HighScores · en memoria</p>
+        <ol class="ranking" id="srv-ranking"></ol>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:1rem 0 .4rem">
+          <span class="mini-label" style="margin:0">scores.txt · en disco</span>
+          <span class="btn-row" style="gap:.35rem">
+            <button type="button" class="sbtn sm" id="srv-ejemplo">Ejemplo</button>
+            <button type="button" class="sbtn sm" id="srv-borrar">Vaciar</button>
+          </span>
+        </div>
+        <pre class="fichero" id="srv-fichero"></pre>
+        <p class="ctrl-help" style="margin-top:.5rem">Se escribe cuando un cliente se desconecta. Si paras el servidor con clientes conectados, lo nuevo se pierde. Se guarda en tu navegador.</p>
+      </div>
+    </div>
+
+    <div class="clientes">
+      <div class="cli" id="cli-1">
+        <div class="cli-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i> High Score Client · 1</div>
+        <pre class="cli-area" aria-live="polite"></pre>
+        <div class="cli-form"><input class="txt cli-nombre" type="text" placeholder="Nombre" aria-label="Nombre del cliente 1" /><input class="txt cli-score" type="text" inputmode="numeric" placeholder="Puntos ⏎" aria-label="Puntuación del cliente 1 (Enter para enviar)" /></div>
+        <div class="cli-acc"><button type="button" class="sbtn sm cli-get">Get Scores</button><button type="button" class="sbtn sm cli-cerrar"></button></div>
+      </div>
+      <div class="cli" id="cli-2">
+        <div class="cli-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i> High Score Client · 2</div>
+        <pre class="cli-area" aria-live="polite"></pre>
+        <div class="cli-form"><input class="txt cli-nombre" type="text" placeholder="Nombre" aria-label="Nombre del cliente 2" /><input class="txt cli-score" type="text" inputmode="numeric" placeholder="Puntos ⏎" aria-label="Puntuación del cliente 2 (Enter para enviar)" /></div>
+        <div class="cli-acc"><button type="button" class="sbtn sm cli-get">Get Scores</button><button type="button" class="sbtn sm cli-cerrar"></button></div>
+      </div>
+      <div class="cli" id="cli-3">
+        <div class="cli-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i> High Score Client · 3</div>
+        <pre class="cli-area" aria-live="polite"></pre>
+        <div class="cli-form"><input class="txt cli-nombre" type="text" placeholder="Nombre" aria-label="Nombre del cliente 3" /><input class="txt cli-score" type="text" inputmode="numeric" placeholder="Puntos ⏎" aria-label="Puntuación del cliente 3 (Enter para enviar)" /></div>
+        <div class="cli-acc"><button type="button" class="sbtn sm cli-get">Get Scores</button><button type="button" class="sbtn sm cli-cerrar"></button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="doc-wrap">
+  <div class="container doc-layout">
+    <aside class="toc" aria-label="Índice">
+      <p class="toc-title">En esta página</p>
+      <ol id="toc-list"></ol>
+    </aside>
+
+    <article class="doc">
+      <h2 id="que-hace">Qué hace</h2>
+      <ul>
+        <li>El servidor escucha en el <strong>puerto 1234</strong> y guarda las <strong>10 mejores</strong> puntuaciones, de mayor a menor, en <code>scores.txt</code>.</li>
+        <li>El cliente se conecta al abrirse. <strong>Get Scores</strong> muestra el ranking.</li>
+        <li>Para enviar una puntuación se escriben nombre y puntos y se pulsa <strong>Enter en el campo de la puntuación</strong>. Después la lista se refresca sola.</li>
+        <li>El cliente valida: nombre no vacío y sin <code>&amp;</code>, y puntuación entera. Al cerrar la ventana se despide del servidor.</li>
+      </ul>
+      <p>Son <strong>dos módulos independientes</strong>, cada uno se compila y se ejecuta por separado. Lo único que comparten es el protocolo; por eso <code>ScoreInfo</code> está repetido en los dos.</p>
+      <pre class="ascii">e03-basic-score-server/
+├── scores.txt
+├── Servidor/src/
+│   ├── server/   ScoreServer · ThreadScoreServer · ThreadScoreHandler
+│   ├── model/    HighScores · ScoreInfo
+│   └── util/     FicheroEntrada · FicheroSalida
+└── Cliente/src/
+    ├── Main.java
+    ├── model/      IModel · Model (sockets) · ScoreInfo
+    ├── presenter/  IPresenter · Presenter
+    └── view/       IView · View · ControlPanel · DataPanel</pre>
+
+      <h2 id="protocolo">Sockets y protocolo</h2>
+      <ul>
+        <li><strong><code>ServerSocket</code></strong> ocupa un puerto y <code>accept()</code> espera hasta que llega un cliente; devuelve un <code>Socket</code> para hablar con él.</li>
+        <li>El cliente se conecta con <code>new Socket(host, 1234)</code>.</li>
+        <li>Sobre el socket se montan un <code>BufferedReader</code> para leer líneas y un <code>PrintWriter</code> con <em>autoflush</em> para enviarlas al momento.</li>
+        <li><code>readLine()</code> es <strong>bloqueante</strong>: espera a recibir una línea, y devuelve <code>null</code> si el otro lado cierra.</li>
+      </ul>
+      <div class="table-wrap"><table>
+        <thead><tr><th>El cliente envía</th><th>El servidor</th></tr></thead>
+        <tbody>
+          <tr><td><code>get</code></td><td>Responde <code>HIGH$$ ana &amp; 50 &amp; luis &amp; 30 &amp; </code></td></tr>
+          <tr><td><code>score ana &amp; 50 &amp; </code></td><td>Añade la puntuación. No responde.</td></tr>
+          <tr><td><code>bye</code></td><td>Cierra la conexión.</td></tr>
+          <tr><td>cualquier otra cosa</td><td>La ignora.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+    participant V as View
+    participant P as Presenter
+    participant M as Model
+    participant S as Servidor
+    participant H as HighScores
+    V->>P: enviar()
+    P->>V: leerNombre() y leerPuntuacion()
+    P->>P: valida los datos
+    P->>M: enviarPuntuacion(score)
+    M->>S: score ana #38; 50 #38;
+    S->>H: addScore(texto)
+    P->>M: pedirPuntuaciones()
+    M->>S: get
+    S->>H: toString()
+    S-->>M: HIGH$$ ana #38; 50 #38;
+    M-->>P: lista de ScoreInfo
+    P->>V: mostrarPuntuaciones(texto)
+</pre>
+      </div>
+      <p class="diagram-cap">El viaje de una puntuación, del campo de texto al ranking y de vuelta.</p>
+
+      <h2 id="secuencial-multihilo">Secuencial frente a multihilo</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th></th><th><code>ScoreServer</code></th><th><code>ThreadScoreServer</code></th></tr></thead>
+        <tbody>
+          <tr><td>Clientes a la vez</td><td>1</td><td>Varios</td></tr>
+          <tr><td>Un segundo cliente</td><td>Espera sin respuesta hasta que se va el primero</td><td>Se atiende al momento</td></tr>
+          <tr><td>Datos compartidos</td><td>No hay concurrencia</td><td><code>HighScores</code>, protegido con <code>synchronized</code></td></tr>
+        </tbody>
+      </table></div>
+<pre data-lang="java" data-file="server/ScoreServer.java">
+while (true) {
+    System.out.println("Esperando al cliente...");
+    clientSock = serverSock.accept();
+    in = new BufferedReader(new InputStreamReader(clientSock.getInputStream()));
+    out = new PrintWriter(clientSock.getOutputStream(), true);
+    processClient(in, out);          // no vuelve a accept() hasta que este cliente se va
+
+    clientSock.close();
+    hs.guardarScores();              // copia de seguridad tras cada cliente
+}
+</pre>
+<pre data-lang="java" data-file="server/ThreadScoreServer.java">
+hs = new HighScores();               // un solo ranking, compartido por todos los hilos
+ServerSocket serverSock = new ServerSocket(PORT);
+while (true) {
+    System.out.println("Esperando al cliente...");
+    Socket clientSock = serverSock.accept();
+    // start() crea un hilo nuevo que ejecuta run(); run() a secas iría en este mismo hilo
+    new Thread(new ThreadScoreHandler(clientSock, hs)).start();
+}
+</pre>
+      <div class="callout warn">
+        <i class="ti ti-snowflake" aria-hidden="true"></i>
+        <p>En el cliente, las llamadas de red se hacen en el EDT. Con el servidor secuencial ocupado, el segundo cliente que pide la lista <strong>se queda con la ventana congelada</strong> hasta que se cierra el primero. En la simulación se puede ver: elige <em>ScoreServer</em> y pulsa Get Scores en el cliente 2.</p>
+      </div>
+
+      <h2 id="highscores">El ranking: HighScores</h2>
+<pre data-lang="java" data-file="model/HighScores.java">
+public synchronized void addScore(ScoreInfo score) {
+    int pos = scores.size();
+    for (int i = 0; i < scores.size(); i++) {
+        if (scores.get(i).puntos() < score.puntos()) {
+            pos = i;                 // delante de la primera menor
+            break;
+        }
+    }
+    scores.add(pos, score);
+    if (scores.size() > MAX) {
+        scores.removeLast();         // nunca más de 10
+    }
+}
+
+public void addScore(String linea) {
+    try {
+        String[] trozos = linea.split("&");
+        String nombre = trozos[0].trim();
+        int puntos = Integer.parseInt(trozos[1].trim());
+        addScore(new ScoreInfo(nombre, puntos));
+    } catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
+        System.out.printf("Línea ignorada: %s%n", linea);
+    }
+}
+</pre>
+      <ul>
+        <li>Inserta delante de la primera puntuación <strong>menor</strong>: en un empate, la nueva queda detrás de la que ya estaba.</li>
+        <li><code>addScore(ScoreInfo)</code>, <code>guardarScores()</code> y <code>toString()</code> son <code>synchronized</code>: todos los hilos del servidor multihilo usan el mismo objeto, y así ninguno lee la lista mientras otro la modifica.</li>
+        <li><code>scores.txt</code> guarda una puntuación por línea (<code>nombre&amp;puntos</code>) y se escribe <strong>cuando un cliente se desconecta</strong>. Si no existe, el servidor empieza con la lista vacía.</li>
+      </ul>
+
+      <h2 id="cliente">El cliente (MVP)</h2>
+      <p>La vista y el modelo nunca se hablan: todo pasa por el presentador y por <code>IModel</code>, <code>IView</code> e <code>IPresenter</code>. <code>Model</code> es la única clase que usa sockets y conoce el protocolo; ningún método de <code>IView</code> usa tipos de Swing.</p>
+<pre data-lang="java" data-file="presenter/Presenter.java · enviar()">
+public void enviar() {
+    String nombre = view.leerNombre().trim();
+    String textoPuntuacion = view.leerPuntuacion();
+    if (nombre.isBlank()) {
+        view.mostrarMensaje("Escribe un nombre");
+        return;
+    }
+    if (nombre.contains("&")) {
+        view.mostrarMensaje("El nombre no puede contener '&'");
+        return;
+    }
+    int puntuacion;
+    try {
+        puntuacion = Integer.parseInt(textoPuntuacion.trim());
+    } catch (NumberFormatException e) {
+        view.mostrarMensaje("La puntuación tiene que ser un número");
+        return;
+    }
+    try {
+        model.enviarPuntuacion(new ScoreInfo(nombre, puntuacion));
+        getScores();                 // la lista se refresca sola
+    } catch (IOException e) {
+        view.mostrarMensaje(e.getMessage());
+    }
+}
+</pre>
+      <ul>
+        <li>Valida en orden y sale con <code>return</code> en el primer error. El <code>&amp;</code> está prohibido porque es el separador del protocolo.</li>
+        <li>Los errores de red suben como <code>IOException</code> y los muestra el presentador: <em>"No se puede conectar con el servidor. ¿Está arrancado?"</em>, <em>"Se ha perdido la conexión con el servidor"</em>…</li>
+        <li><code>View</code> implementa <code>ActionListener</code> (el botón y el Enter, con los <code>actionCommand</code> <code>get</code> y <code>enviar</code>) y <code>WindowListener</code>, para mandar el <code>bye</code> al cerrar la ventana.</li>
+      </ul>
+
+      <h2 id="ejecutar">Compilar y ejecutar</h2>
+      <p>Hace falta <strong>JDK 25</strong> o superior. Primero se arranca un servidor y después el cliente. Solo puede haber un servidor a la vez, porque los dos usan el puerto 1234.</p>
+<pre data-lang="bash" data-file="terminal">
+javac -encoding UTF-8 -d out/servidor $(find Servidor/src -name '*.java')
+javac -encoding UTF-8 -d out/cliente $(find Cliente/src -name '*.java')
+
+# en una terminal (para el secuencial: server.ScoreServer)
+java -cp out/servidor server.ThreadScoreServer
+
+# en otra (se puede añadir la IP del servidor al final)
+java -cp out/cliente Main
+</pre>
+
+      <h2 id="pruebas">Pruebas</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>Prueba</th><th>Resultado esperado</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Abrir el cliente sin servidor</td><td>Aviso de que no se puede conectar</td></tr>
+          <tr><td>2</td><td>Get Scores sin puntuaciones</td><td>"La lista está vacia"</td></tr>
+          <tr><td>3</td><td>Enviar sin nombre</td><td>"Escribe un nombre"</td></tr>
+          <tr><td>4</td><td>Nombre con <code>&amp;</code></td><td>Aviso y no se envía</td></tr>
+          <tr><td>5</td><td>Puntuación que no es un número</td><td>Aviso y no se envía</td></tr>
+          <tr><td>6</td><td>Enviar <code>ana</code>, <code>50</code></td><td>La lista muestra <code>1. ana : 50</code></td></tr>
+          <tr><td>7</td><td>Dos clientes con <code>ScoreServer</code></td><td>El segundo no recibe respuesta hasta que se cierra el primero</td></tr>
+          <tr><td>8</td><td>Dos clientes con <code>ThreadScoreServer</code></td><td>Los dos reciben respuesta</td></tr>
+          <tr><td>9</td><td>Cerrar el cliente y reiniciar el servidor</td><td>Las puntuaciones se conservan</td></tr>
+        </tbody>
+      </table></div>
+      <p>Todas se pueden repetir en la simulación de arriba.</p>
+    </article>
+  </div>
+</section>
+
+<nav class="container p-next" id="p-next" aria-label="Otros proyectos"></nav>
+
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <p><strong>Álex De Dios</strong> · © <span id="year">2026</span> · Hecho a mano con HTML, CSS y JS.</p>
+    <a href="../" class="to-top">volver al portfolio <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+  </div>
+</footer>
+
+<script src="../js/base.js"></script>
+<script src="../js/proyectos.js"></script>
+<script src="../js/doc.js"></script>
+<script src="../js/sims/servidor.js"></script>
+</body>
+</html>

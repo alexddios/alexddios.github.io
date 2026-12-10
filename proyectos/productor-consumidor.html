@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Productor-Consumidor — Álex De Dios</title>
+  <meta name="description" content="El problema del productor-consumidor en Java con wait/notifyAll, sleep o sin sincronizar, con detección de condiciones de carrera. Simulación en el navegador." />
+  <meta name="theme-color" content="#0d0f12" />
+  <link rel="icon" href="../icon.svg" type="image/svg+xml" />
+  <script>
+    (function () {
+      var t = localStorage.getItem('tema');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      document.documentElement.classList.add('js');
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/proyecto.css" />
+</head>
+<body class="page-project" data-id="productor" data-color="vio">
+
+<a class="skip" href="#main">Saltar al contenido</a>
+<div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+<div class="grid-bg" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="../" class="logo" aria-label="Inicio"><span class="logo-prompt">~/</span>alex<span class="logo-dot">.</span>deDios<span class="logo-cursor" aria-hidden="true">_</span></a>
+    <a href="../#proyectos" class="nav-back"><i class="ti ti-arrow-left" aria-hidden="true"></i> Proyectos</a>
+    <div class="nav-actions">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Cambiar tema"><i class="ti ti-sun" aria-hidden="true"></i></button>
+      <a href="../CurrículumVitae.pdf" class="btn btn-small nav-cv" download><i class="ti ti-download" aria-hidden="true"></i> CV</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="container p-hero">
+  <p class="crumbs"><a href="../">inicio</a><span class="sep">/</span><a href="../#proyectos">proyectos</a><span class="sep">/</span><span>productor-consumidor</span></p>
+  <p class="p-eyebrow">Programación de servicios y procesos · U1 · E02</p>
+  <h1 class="p-title">Productor<br><span>Consumidor</span></h1>
+  <p class="p-lead">
+    El problema clásico de concurrencia: varios hilos fabrican unidades de unos recursos compartidos y otros las retiran.
+    Se puede elegir cómo esperan (<code>wait</code>/<code>notifyAll</code> o <code>sleep</code>) o <strong>quitar la sincronización</strong> y ver cómo se pierden operaciones.
+    El programa lo detecta solo.
+  </p>
+  <div class="p-actions">
+    <a href="#simulacion" class="btn btn-primary"><i class="ti ti-player-play" aria-hidden="true"></i> Probar la simulación</a>
+    <a href="https://github.com/alexddios/DAM/tree/main/Segundo%20curso/MisProyectos/e02-basic-producer-consumer" target="_blank" rel="noopener" class="btn btn-ghost"><i class="ti ti-brand-github" aria-hidden="true"></i> Ver el código</a>
+    <a href="https://github.com/alexddios/DAM/blob/main/Segundo%20curso/MisProyectos/Documentacion/U1%20-%20E02%20-%20Productor-Consumidor.md" target="_blank" rel="noopener" class="btn btn-ghost"><i class="ti ti-file-text" aria-hidden="true"></i> Documentación original</a>
+  </div>
+  <dl class="p-facts">
+    <div class="p-fact"><dt>lenguaje</dt><dd>Java 25 · Swing</dd></div>
+    <div class="p-fact"><dt>arquitectura</dt><dd>MVP con interfaces</dd></div>
+    <div class="p-fact"><dt>sincronización</dt><dd>synchronized · wait/notifyAll</dd></div>
+    <div class="p-fact"><dt>hilos</dt><dd>N productores + M consumidores</dd></div>
+  </dl>
+</section>
+
+<section class="container sim" id="simulacion">
+  <div class="sim-head">
+    <h2><i class="ti ti-arrows-shuffle" aria-hidden="true"></i> Simulación</h2>
+    <p class="sim-note">// Cada productor y consumidor es un "hilo" async. Sin sincronizar, entre leer y escribir el stock otro hilo se puede colar, como en Java.</p>
+  </div>
+
+  <div class="sim-shell" id="pc-sim">
+    <div>
+      <dl class="pc-top">
+        <div><dt>estado</dt><dd class="estado-chip" id="pc-estado" data-estado="PARADO">Parado</dd></div>
+        <div><dt>stock total</dt><dd id="pc-stock">0</dd></div>
+        <div><dt>producido</dt><dd id="pc-prod">0</dd></div>
+        <div><dt>consumido</dt><dd id="pc-cons">0</dd></div>
+        <div><dt>descuadre</dt><dd id="pc-perdidas">0</dd></div>
+      </dl>
+
+      <div class="pc-sub"><span>Recursos</span>
+        <span class="legend" style="margin:0"><span><i class="sw" style="background:var(--c)"></i> stock real</span><span><i class="sw" style="background:var(--muted)"></i> esperado</span></span>
+      </div>
+      <div class="pc-res" id="pc-recursos"><div class="pc-vacio">Elige un escenario o ajusta la configuración y pulsa Iniciar</div></div>
+
+      <div class="pc-sub"><span>Hilos</span>
+        <span class="legend" style="margin:0"><span><i class="sw" style="background:var(--acc)"></i> trabajando</span><span><i class="sw" style="background:var(--amb)"></i> esperando</span><span><i class="sw" style="background:var(--vio)"></i> pausa</span></span>
+      </div>
+      <div class="pc-hilos" id="pc-hilos"></div>
+
+      <div class="pc-sub"><span>Consola</span></div>
+      <div class="log" id="pc-log" style="max-height:150px"></div>
+    </div>
+
+    <div class="sim-side">
+      <div class="panel">
+        <div class="btn-row">
+          <button type="button" class="sbtn primary" id="pc-iniciar"><i class="ti ti-player-play"></i> <span id="pc-btn-iniciar-txt">Iniciar</span></button>
+          <button type="button" class="sbtn" id="pc-pausar"><i class="ti ti-player-pause"></i> Pausar</button>
+          <button type="button" class="sbtn" id="pc-detener"><i class="ti ti-player-stop"></i> Detener</button>
+        </div>
+        <p class="form-error" id="pc-error" role="alert" hidden></p>
+      </div>
+
+      <div class="panel" id="pc-ajustes">
+        <p class="panel-title"><i class="ti ti-flask" aria-hidden="true"></i> Escenario</p>
+        <select id="pc-escenario" class="sel" aria-label="Escenario de prueba">
+          <option value="normal" data-nota="2 productores, 2 consumidores, 1 recurso con límites 0–10. El stock no sale de los límites.">Prueba 1 · normal</option>
+          <option value="sin-consumidores" data-nota="El stock llega al máximo y los productores se quedan ESPERANDO en wait().">Prueba 2 · sin consumidores</option>
+          <option value="sin-productores" data-nota="Los consumidores se quedan ESPERANDO con el stock en el mínimo.">Prueba 3 · sin productores</option>
+          <option value="sin-control" data-nota="Sin control de stock y más consumidores que productores: el stock baja de 0 y sale FUERA DE LÍMITES.">Prueba 4 · sin control de stock</option>
+          <option value="carrera" data-nota="Sin sincronizar y con tiempos a 0: el stock real deja de coincidir con el esperado. DESCUADRE.">Prueba 5 · condición de carrera</option>
+          <option value="finalizado" data-nota="Unidades que cuadran (10 y 10): todos terminan y el Watcher pone FINALIZADO.">Prueba 6 · llega a FINALIZADO</option>
+          <option value="fijos" data-nota="3 productores fijos y 3 recursos: cada recurso recibe solo lo de su productor.">Prueba 9 · productores fijos</option>
+          <option value="sleep" data-nota="Igual de correcto que wait/notifyAll, pero los hilos comprueban cada 50 ms.">Modo sleep</option>
+          <option value="error" data-nota="Un máximo menor que el mínimo: mensaje de error y no se inicia nada.">Prueba 10 · error de validación</option>
+        </select>
+        <p class="ctrl-help" id="pc-escenario-nota" style="margin-top:.5rem">2 productores, 2 consumidores, 1 recurso con límites 0–10. El stock no sale de los límites.</p>
+
+        <p class="panel-title" style="margin-top:1.2rem"><i class="ti ti-settings" aria-hidden="true"></i> Configuración</p>
+        <div class="field-row" style="grid-template-columns:repeat(3,1fr)">
+          <label class="field"><span>productores</span><input class="num" id="c-prod" type="number" min="0" max="100" value="2" /></label>
+          <label class="field"><span>consumidores</span><input class="num" id="c-cons" type="number" min="0" max="100" value="2" /></label>
+          <label class="field"><span>recursos</span><input class="num" id="c-rec" type="number" min="1" max="100" value="1" /></label>
+        </div>
+
+        <span class="mini-label" style="margin-top:.8rem">productores</span>
+        <div class="seg" data-grupo="prod"><button type="button" id="c-prod-fijo" aria-pressed="true">Fijo</button><button type="button" id="c-prod-var" aria-pressed="false">Variable</button></div>
+        <span class="mini-label" style="margin-top:.6rem">consumidores</span>
+        <div class="seg" data-grupo="cons"><button type="button" id="c-cons-fijo" aria-pressed="true">Fijo</button><button type="button" id="c-cons-var" aria-pressed="false">Variable</button></div>
+
+        <span class="mini-label" style="margin-top:.8rem">tiempo de producir (ms)</span>
+        <div class="field-row"><input class="num" id="c-tpmin" type="number" min="0" max="10000" step="10" value="100" aria-label="mínimo" /><input class="num" id="c-tpmax" type="number" min="0" max="10000" step="10" value="300" aria-label="máximo" /></div>
+        <span class="mini-label" style="margin-top:.6rem">tiempo de consumir (ms)</span>
+        <div class="field-row"><input class="num" id="c-tcmin" type="number" min="0" max="10000" step="10" value="100" aria-label="mínimo" /><input class="num" id="c-tcmax" type="number" min="0" max="10000" step="10" value="300" aria-label="máximo" /></div>
+
+        <span class="mini-label" style="margin-top:.8rem">unidades a producir</span>
+        <div class="field-row3"><label class="check" title="Ilimitado"><input type="checkbox" id="c-pilim" checked /> ∞</label><input class="num" id="c-pmin" type="number" min="0" value="10" aria-label="mínimo" /><input class="num" id="c-pmax" type="number" min="0" value="20" aria-label="máximo" /></div>
+        <span class="mini-label" style="margin-top:.6rem">unidades a consumir</span>
+        <div class="field-row3"><label class="check" title="Ilimitado"><input type="checkbox" id="c-cilim" checked /> ∞</label><input class="num" id="c-cmin" type="number" min="0" value="10" aria-label="mínimo" /><input class="num" id="c-cmax" type="number" min="0" value="20" aria-label="máximo" /></div>
+
+        <label class="check" style="margin-top:1rem"><input type="checkbox" id="c-control" checked /> Control de stock</label>
+        <div class="field-row" style="margin-top:.5rem">
+          <label class="field"><span>stock mínimo</span><input class="num" id="c-smin" type="number" min="0" max="1000" value="0" /></label>
+          <label class="field"><span>stock máximo</span><input class="num" id="c-smax" type="number" min="0" max="1000" value="10" /></label>
+        </div>
+        <label class="field" style="margin-top:.5rem"><span>tipo de espera</span>
+          <select id="c-modo" class="sel"><option value="WAIT_NOTIFY">WAIT_NOTIFY</option><option value="SLEEP">SLEEP</option></select>
+        </label>
+        <label class="check" style="margin-top:1rem"><input type="checkbox" id="c-sync" checked /> Sincronizado</label>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="doc-wrap">
+  <div class="container doc-layout">
+    <aside class="toc" aria-label="Índice">
+      <p class="toc-title">En esta página</p>
+      <ol id="toc-list"></ol>
+    </aside>
+
+    <article class="doc">
+      <h2 id="carrera">La condición de carrera</h2>
+      <p>
+        Un <strong>recurso compartido</strong> es un dato que varios hilos leen y modifican a la vez; aquí, el stock. <code>stock++</code> parece una operación,
+        pero son tres: <strong>leer</strong>, <strong>calcular</strong> y <strong>escribir</strong>. Si dos productores lo hacen a la vez, uno pisa al otro:
+      </p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Paso</th><th>Productor A</th><th>Productor B</th><th><code>stock</code></th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>lee → 5</td><td></td><td>5</td></tr>
+          <tr><td>2</td><td></td><td>lee → 5</td><td>5</td></tr>
+          <tr><td>3</td><td>calcula 5 + 1 = 6</td><td></td><td>5</td></tr>
+          <tr><td>4</td><td></td><td>calcula 5 + 1 = 6</td><td>5</td></tr>
+          <tr><td>5</td><td>escribe 6</td><td></td><td>6</td></tr>
+          <tr><td>6</td><td></td><td>escribe 6</td><td><strong>6</strong> (debería ser 7)</td></tr>
+        </tbody>
+      </table></div>
+      <p>Se han producido dos unidades, pero el stock solo ha subido una. El resultado depende del orden en que se intercalen los hilos.</p>
+      <ul>
+        <li><strong><code>synchronized</code></strong> convierte un bloque en <strong>sección crítica</strong>: solo un hilo puede estar dentro y los demás esperan a la puerta. Cada objeto tiene un cerrojo.</li>
+        <li><strong><code>volatile</code></strong> garantiza que todos vean el último valor (<em>visibilidad</em>), pero <strong>no</strong> que los tres pasos vayan juntos (<em>atomicidad</em>). Se usa en lo que escribe un solo hilo y leen otros: <code>contador</code>, <code>pausado</code>, <code>estadoHilo</code> y el <code>estado</code> del modelo.</li>
+      </ul>
+
+      <h2 id="deteccion">Cómo se detecta</h2>
+      <p>Cada recurso guarda, además del stock, cuántas unidades se han <strong>producido</strong> y <strong>consumido</strong>. Con eso calcula el stock que debería haber:</p>
+      <pre class="ascii">esperado = mínimo + producidos - consumidos</pre>
+      <ul>
+        <li>Si el stock real no coincide con el esperado, se ha perdido alguna operación: <span class="bdg bdg-err">DESCUADRE</span>.</li>
+        <li>Si el stock está por debajo del mínimo o por encima del máximo: <span class="bdg bdg-warn">FUERA DE LÍMITES</span>.</li>
+      </ul>
+      <div class="callout warn">
+        <i class="ti ti-alert-triangle" aria-hidden="true"></i>
+        <p>Los contadores <code>producidos</code> y <code>consumidos</code> se modifican <strong>siempre con el cerrojo</strong>, incluso sin sincronización. Si no, también perderían unidades y el "esperado" no serviría para comparar.</p>
+      </div>
+
+      <h2 id="modos">Los tres modos de Resource</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Sincronizado</th><th>Modo</th><th>Qué ocurre</th></tr></thead>
+        <tbody>
+          <tr><td>Sí</td><td><code>WAIT_NOTIFY</code></td><td><strong>Correcto.</strong> Los hilos que no pueden actuar se bloquean con <code>wait()</code> sin gastar CPU.</td></tr>
+          <tr><td>Sí</td><td><code>SLEEP</code></td><td><strong>Correcto.</strong> Los hilos comprueban cada 50 ms, durmiendo sin el cerrojo.</td></tr>
+          <tr><td>No</td><td>siempre sleep</td><td>Aparecen <strong>condiciones de carrera</strong>. Sin cerrojo no se puede usar <code>wait()</code>.</td></tr>
+        </tbody>
+      </table></div>
+<pre data-lang="java" data-file="model/Resource.java">
+public void producir() throws InterruptedException {
+    if (!sincronizado) {
+        producirSinSync();
+    } else if (modoEspera == WaitMode.SLEEP) {
+        producirSleep();
+    } else {
+        producirWait();
+    }
+}
+
+private synchronized void producirWait() throws InterruptedException {
+    while (controlStock && stock >= maximo) {
+        wait();                     // suelta el cerrojo y se duerme
+    }
+    stock++;
+    producidos++;
+    notifyAll();                    // despierta a todos para que vuelvan a comprobar
+}
+
+private void producirSleep() throws InterruptedException {
+    while (true) {
+        synchronized (this) {
+            if (!controlStock || stock < maximo) {
+                stock++;
+                producidos++;
+                return;
+            }
+        }
+        Thread.sleep(50);           // fuera del bloque: no duerme con el cerrojo
+    }
+}
+
+private void producirSinSync() throws InterruptedException {
+    while (controlStock && stock >= maximo) {
+        Thread.sleep(50);
+    }
+    int leido = stock;              // 1. leer
+    leido = leido + 1;              // 2. calcular
+    stock = leido;                  // 3. escribir
+    contarProduccion();             // el contador SÍ protegido
+}
+</pre>
+      <ul>
+        <li><code>producir()</code> <strong>no</strong> es <code>synchronized</code>: si lo fuera, en modo sleep el hilo dormiría con el cerrojo y nadie podría consumir. Es como dormirse dentro del baño con la puerta cerrada.</li>
+        <li><code>wait()</code> va dentro de un <strong><code>while</code></strong>, no de un <code>if</code>: al despertar, otro hilo puede haberse adelantado y la condición puede seguir sin cumplirse.</li>
+        <li><code>consumir()</code> tiene las mismas tres versiones, restando y comprobando el mínimo.</li>
+      </ul>
+
+      <h2 id="hilos">Los hilos</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Hilo</th><th>Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td><code>main</code></td><td>Crea modelo, vista y presenter, los conecta y arranca la vista. Después termina.</td></tr>
+          <tr><td>EDT (Swing)</td><td>Pinta la ventana, atiende los botones y ejecuta las <code>PaintTask</code>.</td></tr>
+          <tr><td>Refresco de la vista</td><td>Cada 100 ms pide los datos al presenter y encarga el pintado al EDT con <code>invokeLater</code>.</td></tr>
+          <tr><td><code>Producer</code> × N</td><td>Fabrica (duerme un tiempo aleatorio) y deja una unidad en uno de sus recursos, hasta su objetivo.</td></tr>
+          <tr><td><code>Consumer</code> × M</td><td>Igual, pero retira unidades.</td></tr>
+          <tr><td><code>Watcher</code></td><td>Hace <code>join()</code> de todos. Cuando terminan, pone FINALIZADO (si nadie ha pulsado Detener).</td></tr>
+        </tbody>
+      </table></div>
+<pre data-lang="java" data-file="model/Producer.java · run()">
+@Override
+public void run() {
+    try {
+        while (contador < objetivo) {
+            while (pausado) {
+                this.estadoHilo = EstadoHilo.PAUSA;
+                Thread.sleep(50);
+            }
+            this.estadoHilo = EstadoHilo.TRABAJANDO;
+            Thread.sleep(random.nextInt(tiempoMin, tiempoMax + 1));
+            this.estadoHilo = EstadoHilo.ESPERANDO;
+
+            Resource elegido = resources.get(random.nextInt(resources.size()));
+            elegido.producir();
+            this.contador++;
+        }
+        this.estadoHilo = EstadoHilo.ACABADO;
+    } catch (InterruptedException e) {
+        this.estadoHilo = EstadoHilo.ACABADO;      // Detener hace interrupt(): no es un error
+    }
+}
+</pre>
+      <p>
+        <strong>Fijo o variable:</strong> cada hilo recibe una lista de recursos. Fijo es una lista con uno solo, repartidos con <code>i % numRecursos</code>
+        (con 3 recursos, los productores 1, 2, 3, 4… van a R1, R2, R3, R1…); variable es la lista entera. En cada vuelta elige uno al azar de <strong>su</strong> lista,
+        así que <code>Producer</code> no necesita saber cuál de los dos es.
+      </p>
+
+      <h2 id="estados">Estados</h2>
+      <div class="diagram">
+<pre class="mermaid">
+stateDiagram-v2
+    direction LR
+    [*] --> PARADO
+    PARADO --> EN_MARCHA: Iniciar
+    EN_MARCHA --> EN_PAUSA: Pausar
+    EN_PAUSA --> EN_MARCHA: Iniciar
+    EN_MARCHA --> DETENIDO: Detener
+    EN_PAUSA --> DETENIDO: Detener
+    EN_MARCHA --> FINALIZADO: Watcher
+</pre>
+      </div>
+      <p>Cada hilo tiene además su propio estado: <strong>TRABAJANDO</strong> (en el <code>sleep</code> que simula fabricar), <strong>ESPERANDO</strong> (dentro de <code>producir()</code> o <code>consumir()</code>), <strong>PAUSA</strong> y <strong>ACABADO</strong>.</p>
+
+      <h3 id="detener">Detener: interrupt() y join()</h3>
+<pre data-lang="java" data-file="model/Model.java · detener()">
+estado = Estado.DETENIDO;                        // antes de interrumpir: el Watcher lo respeta
+for (Thread hilo : hilos) hilo.interrupt();      // primero se avisa a todos...
+for (Thread hilo : hilos) {                      // ...y después se espera a cada uno
+    try { hilo.join(); }
+    catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+}
+</pre>
+      <ul>
+        <li><code>interrupt()</code> no mata al hilo: le avisa. Si está en <code>sleep()</code> o <code>wait()</code>, salta una <code>InterruptedException</code> y el hilo termina.</li>
+        <li>Si se hiciera <code>interrupt()</code> + <code>join()</code> del mismo hilo en un solo bucle, los demás seguirían trabajando mientras se espera al primero.</li>
+        <li>El <code>Watcher</code> va en su propio hilo para que el EDT no se quede bloqueado en los <code>join()</code> y la ventana no se congele.</li>
+        <li>Todos los hilos son <strong>daemon</strong> (<code>setDaemon(true)</code> antes de <code>start()</code>): al cerrar la ventana no queda nada trabajando por detrás.</li>
+      </ul>
+
+      <h2 id="mvp">Arquitectura MVP</h2>
+      <p>La vista y el modelo nunca se hablan: todo pasa por el presenter. Lo que viaja entre ellos son <code>records</code> del paquete <code>config</code>, que ninguna de las dos capas posee.</p>
+      <div class="diagram">
+<pre class="mermaid">
+flowchart LR
+    subgraph view
+      V[View] --- CP[ControlPanel]
+      V --- DP[DetailPanel]
+      V -.-> PT[PaintTask]
+    end
+    subgraph presenter
+      P[Presenter]
+    end
+    subgraph model
+      M[Model] --- R[Resource]
+      M --- PR[Producer]
+      M --- CO[Consumer]
+      M -.-> W[Watcher]
+    end
+    subgraph config
+      C[Config · ResourceInfo · HiloInfo · Estado · EstadoHilo · WaitMode]
+    end
+    V -- IPresenter --> P
+    P -- IView --> V
+    P -- IModel --> M
+</pre>
+      </div>
+      <ul>
+        <li><code>Config</code> es un <code>record</code> inmutable con todos los ajustes: varios hilos lo leen a la vez sin <code>volatile</code> ni <code>synchronized</code>.</li>
+        <li><code>ResourceInfo</code> e <code>HiloInfo</code> son las "fotos" que recibe la vista: no puede recibir un <code>Resource</code>, porque podría llamar a <code>producir()</code>.</li>
+        <li>El presenter <strong>valida</strong> antes de iniciar: tiempos mín ≤ máx, unidades mín ≤ máx (si no son ilimitadas) y stock mín <strong>&lt;</strong> máx (con control: si fueran iguales nadie podría ni producir ni consumir).</li>
+      </ul>
+
+      <h2 id="pruebas">Pruebas</h2>
+      <p>Las de la documentación original. La mayoría están en el selector de escenarios de la simulación.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>Configuración</th><th>Resultado esperado</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>2 productores, 2 consumidores, 1 recurso, límites 0–10</td><td>El stock no sale de 0–10</td></tr>
+          <tr><td>2</td><td>0 consumidores</td><td>El stock llega al máximo y los productores quedan ESPERANDO</td></tr>
+          <tr><td>3</td><td>0 productores</td><td>Los consumidores quedan ESPERANDO en el mínimo</td></tr>
+          <tr><td>4</td><td>Sin control de stock, más consumidores</td><td>Stock negativo: FUERA DE LÍMITES</td></tr>
+          <tr><td>5</td><td>Sin sincronización, tiempos a 0, 5 y 5</td><td>DESCUADRE entre stock real y esperado</td></tr>
+          <tr><td>6</td><td>Unidades que cuadren (10–10 en los dos)</td><td>Todos terminan: FINALIZADO</td></tr>
+          <tr><td>7</td><td>Pausar y luego Iniciar</td><td>Los contadores se congelan y después siguen</td></tr>
+          <tr><td>8</td><td>Detener</td><td>Todos los hilos terminan: DETENIDO</td></tr>
+          <tr><td>9</td><td>3 productores fijos, 3 recursos</td><td>Cada recurso recibe solo lo de su productor</td></tr>
+          <tr><td>10</td><td>Un máximo menor que el mínimo</td><td>Mensaje de error y no se inicia nada</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout">
+        <i class="ti ti-info-circle" aria-hidden="true"></i>
+        <p>Ojo con la prueba 6: con rangos aleatorios es casi imposible que cuadre. Si en un recurso fijo se producen 17 y su consumidor quiere 18, se queda ESPERANDO para siempre y nunca llega a FINALIZADO.</p>
+      </div>
+
+      <h2 id="web">La versión web</h2>
+      <p>
+        JavaScript tiene un solo hilo, así que cada productor y consumidor es una función <code>async</code>: <code>sleep</code> es una promesa con temporizador,
+        <code>wait()</code> es una cola de espera del recurso que <code>notifyAll()</code> vacía, e <code>interrupt()</code> rompe la promesa en la que esté esperando.
+        Lo que en Java va dentro de <code>synchronized</code> aquí va sin ningún <code>await</code> por medio, así que nadie se puede colar.
+        En el modo sin sincronizar se mete un pequeño "cambio de contexto" entre leer y escribir el stock: ahí es donde otro hilo pisa el valor.
+      </p>
+    </article>
+  </div>
+</section>
+
+<nav class="container p-next" id="p-next" aria-label="Otros proyectos"></nav>
+
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <p><strong>Álex De Dios</strong> · © <span id="year">2026</span> · Hecho a mano con HTML, CSS y JS.</p>
+    <a href="../" class="to-top">volver al portfolio <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+  </div>
+</footer>
+
+<script src="../js/base.js"></script>
+<script src="../js/proyectos.js"></script>
+<script src="../js/doc.js"></script>
+<script src="../js/sims/productor.js"></script>
+</body>
+</html>

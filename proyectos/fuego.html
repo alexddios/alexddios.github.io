@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fire Animation — Álex De Dios</title>
+  <meta name="description" content="Fuego procedural en Java Swing con MVP y dos hilos: una matriz de 320 × 200 temperaturas. Simulación con el mismo algoritmo en el navegador." />
+  <meta name="theme-color" content="#0d0f12" />
+  <link rel="icon" href="../icon.svg" type="image/svg+xml" />
+  <script>
+    (function () {
+      var t = localStorage.getItem('tema');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      document.documentElement.classList.add('js');
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/proyecto.css" />
+</head>
+<body class="page-project" data-id="fuego" data-color="amb">
+
+<a class="skip" href="#main">Saltar al contenido</a>
+<div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+<div class="grid-bg" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="../" class="logo" aria-label="Inicio"><span class="logo-prompt">~/</span>alex<span class="logo-dot">.</span>deDios<span class="logo-cursor" aria-hidden="true">_</span></a>
+    <a href="../#proyectos" class="nav-back"><i class="ti ti-arrow-left" aria-hidden="true"></i> Proyectos</a>
+    <div class="nav-actions">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Cambiar tema"><i class="ti ti-sun" aria-hidden="true"></i></button>
+      <a href="../CurrículumVitae.pdf" class="btn btn-small nav-cv" download><i class="ti ti-download" aria-hidden="true"></i> CV</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="container p-hero">
+  <p class="crumbs"><a href="../">inicio</a><span class="sep">/</span><a href="../#proyectos">proyectos</a><span class="sep">/</span><span>fuego</span></p>
+  <p class="p-eyebrow">Programación de servicios y procesos · U1 · E01</p>
+  <h1 class="p-title">Fire<br><span>Animation</span></h1>
+  <p class="p-lead">
+    El clásico fuego procedural de la <em>demoscene</em>: una matriz de <strong>320 × 200 temperaturas</strong> que se recalcula unas 30 veces por segundo.
+    Un hilo calcula el fuego y otro lo pinta, y todo sigue el patrón <strong>MVP</strong> con interfaces.
+  </p>
+  <div class="p-actions">
+    <a href="#simulacion" class="btn btn-primary"><i class="ti ti-flame" aria-hidden="true"></i> Probar la simulación</a>
+    <a href="https://github.com/alexddios/DAM/tree/main/Segundo%20curso/MisProyectos/e01-basic-fire-anim" target="_blank" rel="noopener" class="btn btn-ghost"><i class="ti ti-brand-github" aria-hidden="true"></i> Ver el código</a>
+    <a href="https://github.com/alexddios/DAM/blob/main/Segundo%20curso/MisProyectos/Documentacion/U1%20-%20E01%20-%20Fire%20Animation-basic.md" target="_blank" rel="noopener" class="btn btn-ghost"><i class="ti ti-file-text" aria-hidden="true"></i> Documentación original</a>
+  </div>
+  <dl class="p-facts">
+    <div class="p-fact"><dt>lenguaje</dt><dd>Java 25 · Swing / AWT</dd></div>
+    <div class="p-fact"><dt>arquitectura</dt><dd>MVP con interfaces</dd></div>
+    <div class="p-fact"><dt>hilos</dt><dd>modelo + vista + EDT</dd></div>
+    <div class="p-fact"><dt>matriz</dt><dd>320 × 200 celdas</dd></div>
+  </dl>
+</section>
+
+<section class="container sim" id="simulacion">
+  <div class="sim-head">
+    <h2><i class="ti ti-flame" aria-hidden="true"></i> Simulación</h2>
+    <p class="sim-note">// El mismo algoritmo de Fire.java, celda a celda. Atajos con el fuego seleccionado: <span class="kbd">espacio</span> marcha/pausa y <span class="kbd">esc</span> parar.</p>
+  </div>
+
+  <div class="sim-shell">
+    <div>
+      <div class="sim-stage pixel" style="aspect-ratio: 16 / 10;">
+        <canvas id="fire-sim" tabindex="0" aria-label="Fuego procedural de 320 por 200 celdas"></canvas>
+        <span class="stage-badge">Viewer · 320 × 200</span>
+        <span class="stage-hint" id="fire-hint" hidden>modo pintar · arrastra para encender celdas</span>
+        <div class="stage-overlay" id="fire-overlay">
+          <div>
+            <p>La animación arranca parada, como el original</p>
+            <button type="button" class="btn btn-primary" id="fire-start" style="background:var(--c)"><i class="ti ti-player-play" aria-hidden="true"></i> Iniciar</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:1rem">
+        <p class="panel-title"><i class="ti ti-crosshair" aria-hidden="true"></i> Sonda · una celda y las tres de debajo</p>
+        <pre class="log" id="f-sonda" style="min-height:5.6rem"><span class="l-dim">// pasa el ratón por encima del fuego</span></pre>
+      </div>
+    </div>
+
+    <div class="sim-side">
+      <div class="panel">
+        <p class="panel-title"><i class="ti ti-adjustments" aria-hidden="true"></i> Panel de control</p>
+        <div class="btn-row">
+          <button type="button" class="sbtn primary" id="f-iniciar"><i class="ti ti-player-play"></i> Iniciar</button>
+          <button type="button" class="sbtn" id="f-pausar"><i class="ti ti-player-pause"></i> Pausar</button>
+          <button type="button" class="sbtn" id="f-parar"><i class="ti ti-player-stop"></i> Parar</button>
+        </div>
+        <div class="ctrl" style="margin-top:1rem">
+          <div class="ctrl-top"><label for="f-c-chispas">Chispas</label><output for="f-c-chispas"></output></div>
+          <input type="range" id="f-c-chispas" data-cfg="chispas" data-unit="%" min="0" max="100" />
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-top"><label for="f-c-frios">Puntos fríos</label><output for="f-c-frios"></output></div>
+          <input type="range" id="f-c-frios" data-cfg="puntosFrios" data-unit="%" min="0" max="100" />
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-top"><label for="f-c-enfr">Enfriamiento</label><output for="f-c-enfr"></output></div>
+          <input type="range" id="f-c-enfr" data-cfg="enfriamiento" min="0" max="10" />
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-top"><label for="f-c-vel">Velocidad</label><output for="f-c-vel"></output></div>
+          <input type="range" id="f-c-vel" data-cfg="velocidad" data-unit=" pasos/s" min="1" max="100" />
+        </div>
+        <div class="ctrl">
+          <label class="mini-label" for="f-paleta">Paleta</label>
+          <select id="f-paleta" class="sel">
+            <option value="clasica">Clásica</option>
+            <option value="azul">Azul</option>
+            <option value="verde">Verde</option>
+          </select>
+        </div>
+        <div class="ctrl">
+          <span class="mini-label">Colores</span>
+          <div class="swatches" id="f-colores"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="f-pintar" /> Modo pintar</label>
+      </div>
+
+      <div class="panel">
+        <p class="panel-title"><i class="ti ti-list-details" aria-hidden="true"></i> Panel de datos</p>
+        <dl class="stats">
+          <div><dt>Estado</dt><dd id="f-estado">Parado</dd></div>
+          <div><dt>Pasos</dt><dd id="f-pasos">0</dd></div>
+          <div><dt>FPS</dt><dd id="f-fps">0</dd></div>
+          <div><dt>Chispas</dt><dd id="f-chispas">40%</dd></div>
+          <div><dt>Puntos fríos</dt><dd id="f-frios">30%</dd></div>
+          <div><dt>Enfriamiento</dt><dd id="f-enfr">1</dd></div>
+          <div><dt>Velocidad</dt><dd id="f-vel">30 pasos/s</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="doc-wrap">
+  <div class="container doc-layout">
+    <aside class="toc" aria-label="Índice">
+      <p class="toc-title">En esta página</p>
+      <ol id="toc-list"></ol>
+    </aside>
+
+    <article class="doc">
+      <h2 id="que-hace">Qué hace</h2>
+      <p>
+        Primer ejercicio de <em>Programación de servicios y procesos</em>. La ventana tiene el fuego a la derecha y, a la izquierda, un <strong>panel de control</strong>
+        y un <strong>panel de datos</strong>. La interfaz usa un tema oscuro con botones, deslizadores y selector dibujados a medida.
+      </p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Control</th><th>Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td><strong>▶ Iniciar</strong></td><td>Pone la simulación en marcha, o la reanuda si estaba en pausa.</td></tr>
+          <tr><td><strong>⏸ Pausar</strong></td><td>Congela el fuego tal como está. Si está parado no hace nada.</td></tr>
+          <tr><td><strong>⏹ Parar</strong></td><td>Apaga el fuego (todas las temperaturas a 0) y pone los pasos a 0.</td></tr>
+          <tr><td><strong>Deslizadores</strong></td><td>Chispas (0–100 %), puntos fríos (0–100 %), enfriamiento (0–10) y velocidad (1–100 pasos por segundo). Se aplican al momento.</td></tr>
+          <tr><td><strong>Paleta</strong></td><td>Clásica, Azul o Verde. Cambia el fuego y también el color de acento de los paneles.</td></tr>
+          <tr><td><strong>Colores</strong></td><td>Rejilla de 16 tonos: cada uno crea una paleta personalizada con ese color.</td></tr>
+          <tr><td><strong>Modo pintar</strong></td><td>Para y apaga el fuego para dibujar con el ratón. Al desactivarlo, el fuego arranca y lo dibujado sube y se apaga.</td></tr>
+          <tr><td><strong>Espacio / Esc</strong></td><td>Alternan marcha y pausa / paran la simulación.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2 id="algoritmo">El algoritmo del fuego</h2>
+      <p>
+        El fuego es una matriz <code>temperatures[height][width]</code> de enteros entre <strong>0</strong> (frío) y <strong>255</strong> (máximo calor).
+        En cada paso del modelo se ejecutan tres fases:
+      </p>
+      <h3 id="chispas">1 · Chispas</h3>
+      <p>En la <strong>última fila</strong>, la base del fuego, cada celda tiene un <code>sparksPercentage</code> % de probabilidad (40 % por defecto) de ponerse a 255.</p>
+<pre data-lang="java" data-file="model/Fire.java · sparksGeneration()">
+public void sparksGeneration() {
+    int base = height - 1;
+    for (int x = 0; x < width; x++) {
+        if (random.nextInt(100) < sparksPercentage) {
+            temperatures[base][x] = 255;
+        }
+    }
+}
+</pre>
+      <h3 id="puntos-frios">2 · Puntos fríos</h3>
+      <p>En la misma fila, cada celda tiene un <code>coolPointsPercentage</code> % (30 % por defecto) de ponerse a 0. Al mezclar chispas y puntos fríos la base queda irregular, y por eso cada llama tiene una forma distinta.</p>
+      <h3 id="propagacion">3 · Propagación hacia arriba</h3>
+      <p>Cada celda que no está en la base pasa a valer la media de ella misma y de las <strong>tres que tiene debajo</strong>, menos un enfriamiento aleatorio entre 0 y <code>cooling</code>:</p>
+      <pre class="ascii">            [ actual ]               fila y
+[ left ]    [ center ]   [ right ]   fila y + 1</pre>
+<pre data-lang="java" data-file="model/Fire.java · updateFlames()">
+public void updateFlames() {
+    // Cada celda toma la media de las 3 de debajo (y+1) y de sí misma: el fuego sube
+    for (int y = 0; y < height - 1; y++) {
+        for (int x = 0; x < width; x++) {
+            int actual = temperatures[y][x];
+            int left   = temperatures[y + 1][Math.max(x - 1, 0)];         // evita salir por la izquierda
+            int center = temperatures[y + 1][x];
+            int right  = temperatures[y + 1][Math.min(x + 1, width - 1)]; // evita salir por la derecha
+
+            // Se enfría un poco al subir, sin bajar de 0
+            temperatures[y][x] = Math.max(0, (actual + left + center + right) / 4 - random.nextInt(cooling + 1));
+        }
+    }
+}
+</pre>
+      <ul>
+        <li>Al restar un valor aleatorio, el calor se pierde poco a poco al subir: cuanto mayor es <code>cooling</code>, <strong>más bajas</strong> son las llamas.</li>
+        <li>Como es una media de vecinas, el calor también se reparte hacia los lados y las llamas se ven suaves.</li>
+        <li>En los bordes se reutiliza la celda del borde para no salirse del array.</li>
+      </ul>
+      <div class="callout">
+        <i class="ti ti-crosshair" aria-hidden="true"></i>
+        <p>La <a href="#simulacion">sonda</a> de la simulación enseña este cálculo con los valores reales de la celda que tengas debajo del ratón.</p>
+      </div>
+
+      <h2 id="paleta">La paleta de colores</h2>
+      <p>
+        <code>Palette</code>, en la vista, precalcula <strong>256 colores ARGB</strong>, uno por temperatura, interpolando entre varios puntos de control.
+        Así, en cada fotograma solo hay que consultar <code>colors[temperatura]</code>, sin cálculos de color.
+      </p>
+      <pre class="ascii">ratio = (t - from.temperatura) / (to.temperatura - from.temperatura)   // 0..1
+canal = round(from.canal + (to.canal - from.canal) * ratio)</pre>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Paleta</th><th>Temperatura 20</th><th>Temperatura 80</th><th>Acento de la interfaz</th></tr></thead>
+        <tbody>
+          <tr><td>Clásica</td><td><span class="legend"><i class="sw" style="background:rgb(224,58,0)"></i> 224, 58, 0</span></td><td><span class="legend"><i class="sw" style="background:rgb(255,208,32)"></i> 255, 208, 32</span></td><td><span class="legend"><i class="sw" style="background:rgb(255,122,26)"></i> 255, 122, 26</span></td></tr>
+          <tr><td>Azul</td><td><span class="legend"><i class="sw" style="background:rgb(0,40,180)"></i> 0, 40, 180</span></td><td><span class="legend"><i class="sw" style="background:rgb(0,170,255)"></i> 0, 170, 255</span></td><td><span class="legend"><i class="sw" style="background:rgb(0,170,255)"></i> 0, 170, 255</span></td></tr>
+          <tr><td>Verde</td><td><span class="legend"><i class="sw" style="background:rgb(0,90,20)"></i> 0, 90, 20</span></td><td><span class="legend"><i class="sw" style="background:rgb(60,220,40)"></i> 60, 220, 40</span></td><td><span class="legend"><i class="sw" style="background:rgb(60,220,40)"></i> 60, 220, 40</span></td></tr>
+        </tbody>
+      </table></div>
+      <p>Todas empiezan transparentes en la temperatura 0 (se ve el fondo oscuro del <code>Viewer</code>) y terminan en blanco en la 255. Los colores de la rejilla usan <code>Palette.crear(color.darker(), color, Color.WHITE, color, "Personalizada")</code>.</p>
+
+      <h2 id="arquitectura">Arquitectura MVP</h2>
+      <div class="mvp">
+        <div class="mvp-box"><h4>Modelo</h4><p>Simula el fuego, guarda el estado y cuenta los pasos. Solo números: no sabe nada de colores ni de Swing. Da <strong>copias</strong> de sus datos.</p></div>
+        <div class="mvp-box"><h4>Presentador</h4><p>Hace de intermediario. Recibe las órdenes de la vista, <strong>valida</strong> la configuración y se la pasa al modelo, o pide a la vista que muestre un error.</p></div>
+        <div class="mvp-box"><h4>Vista</h4><p>Monta la ventana, convierte temperaturas en imagen con <code>Render</code> y <code>Palette</code>, la repinta y refresca el panel de datos.</p></div>
+      </div>
+      <p>La vista y el modelo <strong>nunca se comunican directamente</strong>. <code>Estado</code> (enum) y <code>Config</code> (record con los límites de cada parámetro) son tipos de datos que usan las tres capas para hablar entre ellas.</p>
+      <div class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+    participant Main
+    participant P as Presenter
+    participant M as Model
+    participant V as View
+    Main->>M: new Model(320, 200)
+    Main->>V: new View(paletas)
+    Main->>P: new Presenter(model, view)
+    Main->>P: start()
+    P->>V: setPresenter(this)
+    V->>P: getConfig()
+    P->>M: getConfig()
+    P->>M: start()  · hilo Model-Fire
+    P->>V: start()
+    V->>P: getTemperatures()
+    V->>V: pack(), setVisible(true) · hilo fire-view
+</pre>
+      </div>
+      <p class="diagram-cap">Arranque. La vista se registra como listener de los deslizadores <strong>después</strong> de colocarlos, porque <code>setValue()</code> también avisa a los listeners y se enviarían al modelo valores a medias.</p>
+
+      <h2 id="estados">Estados</h2>
+      <div class="diagram">
+<pre class="mermaid">
+stateDiagram-v2
+    direction LR
+    [*] --> PARADO
+    PARADO --> EN_MARCHA: Iniciar
+    EN_MARCHA --> EN_PAUSA: Pausar
+    EN_PAUSA --> EN_MARCHA: Iniciar
+    EN_MARCHA --> PARADO: Parar
+    EN_PAUSA --> PARADO: Parar
+</pre>
+      </div>
+      <p>El hilo del modelo <strong>no se detiene nunca</strong>: en cada vuelta mira el estado y solo calcula (y suma un paso) si está <code>EN_MARCHA</code>. Pausar y reanudar es solo cambiar un valor, sin crear ni parar hilos.</p>
+
+      <h2 id="hilos">Hilos y sincronización</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Hilo</th><th>Qué hace</th><th>Frecuencia</th></tr></thead>
+        <tbody>
+          <tr><td><code>Model-Fire</code></td><td>Si está en marcha: <code>update()</code> y <code>pasos++</code>. Después duerme <code>1000 / velocidad</code> ms.</td><td>30 pasos/s por defecto</td></tr>
+          <tr><td><code>fire-view</code></td><td>Si hay pasos nuevos, pinta el fuego; cuenta los FPS y manda un <code>DataTask</code> al EDT. Duerme 16 ms.</td><td>≈ 60 vueltas/s</td></tr>
+          <tr><td>EDT (Swing)</td><td>Botones, deslizadores, ratón, <code>Viewer.paint()</code> y los <code>DataTask</code>.</td><td>Cuando hay eventos</td></tr>
+        </tbody>
+      </table></div>
+      <p>Cómo se evita que un hilo lea datos a medio escribir:</p>
+      <ul>
+        <li><strong><code>synchronized (fire)</code></strong> en todo lo que toca la matriz o los parámetros: actualizar, copiar, parar, aplicar y leer la configuración, y encender celdas con el ratón.</li>
+        <li><strong><code>volatile</code></strong> en <code>estado</code>, <code>pasos</code> y <code>velocidad</code>: los escribe un hilo y los leen otros.</li>
+        <li><strong>Copia fila a fila</strong> de las temperaturas. Clonar solo la matriz copiaría el array de filas, pero las filas seguirían siendo las mismas que modifica el modelo:</li>
+      </ul>
+<pre data-lang="java" data-file="model/Model.java · getTemperatures()">
+// Devuelve una copia fila a fila para que la vista no lea la matriz mientras cambia
+@Override
+public int[][] getTemperatures() {
+    synchronized (fire) {
+        int[][] original = fire.getTemperatures();
+        int[][] copia = new int[original.length][];
+        for (int i = 0; i < original.length; i++) {
+            copia[i] = original[i].clone();
+        }
+        return copia;
+    }
+}
+</pre>
+      <ul>
+        <li><strong><code>DataTask</code> + <code>SwingUtilities.invokeLater</code></strong>: los <code>JLabel</code> solo se tocan desde el EDT, así que <code>fire-view</code> no actualiza el panel directamente; crea una tarea con los datos de ese momento (en atributos <code>final</code>) y se la pasa al EDT.</li>
+        <li><strong>Doble buffer</strong> en el <code>Viewer</code>, y <code>update()</code> sobrescrito para que AWT no borre el fondo antes de repintar (el parpadeo).</li>
+      </ul>
+
+      <h2 id="raton">Ratón y modo pintar</h2>
+      <p>
+        Para encender una celda hay que pasar de píxeles de pantalla a una posición de la matriz. El <code>Viewer</code> guarda la escala y los márgenes con los que
+        dibuja el fuego centrado sin deformarlo, y deshace esa cuenta:
+      </p>
+<pre data-lang="java" data-file="view/fuego/Viewer.java">
+public int celdaX(int pixelX) {
+    return (int) ((pixelX - margenIzq) / escala);
+}
+
+public int celdaY(int pixelY) {
+    return (int) ((pixelY - margenSup) / escala);
+}
+</pre>
+      <p><code>Fire.encender(x, y)</code> pone a 255 un cuadrado de 7 × 7 celdas (radio 3) alrededor, comprobando que no se sale de la matriz. Va por el presentador como cualquier otra orden: la vista no toca el modelo.</p>
+
+      <h2 id="parametros">Parámetros</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Parámetro</th><th>Por defecto</th><th>Rango</th><th>Al aumentarlo</th></tr></thead>
+        <tbody>
+          <tr><td>Chispas</td><td>40 %</td><td>0–100</td><td>Fuego más intenso y denso</td></tr>
+          <tr><td>Puntos fríos</td><td>30 %</td><td>0–100</td><td>Base más irregular y fuego más débil</td></tr>
+          <tr><td>Enfriamiento</td><td>1</td><td>0–10</td><td>Llamas más bajas</td></tr>
+          <tr><td>Velocidad</td><td>30</td><td>1–100</td><td>Más pasos por segundo</td></tr>
+          <tr><td><code>width × height</code></td><td>320 × 200</td><td>fijo</td><td>Más resolución y más CPU</td></tr>
+        </tbody>
+      </table></div>
+      <p>Los límites están escritos una sola vez, en <code>Config</code>: los usan los deslizadores y la validación del presentador. Aunque los deslizadores ya no dejan salirse, el presentador valida igualmente, así seguiría funcionando si la vista cambiara a campos de texto.</p>
+
+      <h2 id="ejecutar">Ejecutarlo</h2>
+      <p>Hace falta <strong>JDK 25</strong> o superior: <code>Main.java</code> usa un <em>main de instancia</em> en una clase implícita (JEP 512). Solo usa la librería estándar.</p>
+<pre data-lang="bash" data-file="terminal">
+javac -encoding UTF-8 -d out $(find src -name '*.java')
+java -cp out Main
+</pre>
+    </article>
+  </div>
+</section>
+
+<nav class="container p-next" id="p-next" aria-label="Otros proyectos"></nav>
+
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <p><strong>Álex De Dios</strong> · © <span id="year">2026</span> · Hecho a mano con HTML, CSS y JS.</p>
+    <a href="../" class="to-top">volver al portfolio <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+  </div>
+</footer>
+
+<script src="../js/base.js"></script>
+<script src="../js/proyectos.js"></script>
+<script src="../js/doc.js"></script>
+<script src="../js/sims/fuego.js"></script>
+</body>
+</html>
