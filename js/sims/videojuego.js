@@ -17,7 +17,7 @@
 
   /* ─── Constantes (Constantes.java) ─── */
   const C = {
-    ANGULO: 90,               // 0 = derecha, 90 = abajo
+    ANGULO: 270,              // 0 = derecha, 90 = abajo, 270 = arriba
     THRUST: 200,              // px/s²
     GIRO: 180,                // grados/s
     SIZE: 50,
@@ -33,8 +33,8 @@
   /* ─── Imágenes (Catalogo de Main) ─── */
   const RUTA = '../assets/juego/';
   const catalogo = {
-    'Nave': 'spaceship.png', 'Nave 1': 'spaceship-03.png', 'Nave 2': 'spaceship-07.png',
-    'Nave 3': 'spaceship-12.png', 'Torpedo': 'torpedo.png'
+    'Nave': 'spaceship.png', 'Meteorito 1': 'meteorito-1.png', 'Meteorito 2': 'meteorito-2.png',
+    'Meteorito 3': 'meteorito-3.png', 'Torpedo': 'torpedo.png'
   };
   const hojas = {};
   for (const id in catalogo) { const img = new Image(); img.src = RUTA + catalogo[id]; hojas[id] = img; }
@@ -50,6 +50,7 @@
       this.datos = { t: performance.now(), x, y, vx, vy, ax: 0, ay: 0, angle };
       this.running = false;
       this.timer = 0;
+      this.fueraDelMundo = false;
     }
     start() {
       if (this.running) return;
@@ -74,16 +75,16 @@
       const vy = d.vy + ay * dt;
       let x = d.x + (d.vx + vx) * 0.5 * dt;     // velocidad media (MRUA)
       let y = d.y + (d.vy + vy) * 0.5 * dt;
-      if (x > W) x = 0;
-      if (x < 0) x = W;
-      if (y > H) y = 0;
-      if (y < 0) y = H;
+      // Bordes: Nave y Meteorito dan la vuelta; el Torpedo (daLaVuelta() = false) se marca fuera del mundo
+      if (x > W || x < 0) { if (this.daLaVuelta()) x = x > W ? 0 : W; else this.fueraDelMundo = true; }
+      if (y > H || y < 0) { if (this.daLaVuelta()) y = y > H ? 0 : H; else this.fueraDelMundo = true; }
       const angle = d.angle + this.getGiro() * dt;
       return { t: ahora, x, y, vx, vy, ax, ay, angle };
     }
     getEmpuje() { return 0; }
     getGiro() { return 0; }
     haExpirado() { return false; }
+    daLaVuelta() { return true; }
   }
 
   class Nave extends DinamicObject {
@@ -100,10 +101,14 @@
       this.inicio = performance.now();
       this.vida = vida;
     }
-    haExpirado() { return this.vida !== 0 && (performance.now() - this.inicio) / 1000 >= this.vida; }
+    haExpirado() { return (this.vida !== 0 && (performance.now() - this.inicio) / 1000 >= this.vida) || this.fueraDelMundo; }
+    daLaVuelta() { return false; }      // al llegar al borde desaparece
   }
 
-  class Meteorito extends DinamicObject {}
+  // Meteorito: mira hacia donde viaja (ángulo = atan2(vy, vx))
+  class Meteorito extends DinamicObject {
+    constructor(idImagen, x, y, vx, vy, size) { super(idImagen, x, y, vx, vy, Math.atan2(vy, vx) * 180 / Math.PI, size); }
+  }
 
   /* ─── Modelo ─── */
   const hilos = new Set();      // objetos con su "hilo" en marcha
@@ -124,13 +129,13 @@
     hilos.forEach((o) => o.stop());
     torpedos = [];
     disparos = 0;
-    nave = new Nave('Nave', 0, 0, 0, 0, C.ANGULO, C.SIZE);
+    nave = new Nave('Nave', W / 2 - C.SIZE / 2, H / 2 - C.SIZE / 2, 0, 0, C.ANGULO, C.SIZE);   // nace en el centro
     // Mismas posiciones y velocidades que Presenter.start(), escaladas desde una pantalla de 1920 × 1022
     const sx = W / 1920, sy = H / 1022;
     meteoritos = [
-      new Meteorito('Nave 1', 777 * sx, 255 * sy, 80, 90, 90, 50),
-      new Meteorito('Nave 2', 897 * sx, 345 * sy, 14, 25, 90, 50),
-      new Meteorito('Nave 3', 493 * sx, 347 * sy, 26, 67, 90, 50)
+      new Meteorito('Meteorito 1', 777 * sx, 255 * sy, 80, 90, 50),
+      new Meteorito('Meteorito 2', 897 * sx, 345 * sy, 14, 25, 50),
+      new Meteorito('Meteorito 3', 493 * sx, 347 * sy, 26, 67, 50)
     ];
   }
 

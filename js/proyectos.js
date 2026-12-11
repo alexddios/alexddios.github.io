@@ -34,7 +34,7 @@ window.PROYECTOS = [
       "imagen": "/assets/juego/spaceship.png",
       "girar": true
     },
-    "resumen": "Juego en desarrollo. De momento: nave con giro, empuje e inercia que dispara torpedos, y naves que vuelan solas. Cada objeto se mueve en su propio hilo con física MRUA. Lo que hay ya se puede probar aquí.",
+    "resumen": "Juego en desarrollo. De momento: nave con giro, empuje e inercia que dispara torpedos, y meteoritos que vuelan solos. Faltan las colisiones. Cada objeto se mueve en su propio hilo con física MRUA. Lo que hay ya se puede probar aquí.",
     "etiquetas": [
       "Java SE",
       "Hilos",

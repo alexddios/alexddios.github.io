@@ -66,13 +66,13 @@
   <p class="p-eyebrow">Introducción a los videojuegos · Tema 2</p>
   <h1 class="p-title">Videojuego<br><span>de naves</span></h1>
   <p class="p-lead">
-    Una nave que gira, acelera y sigue moviéndose por inercia, dispara torpedos y comparte el espacio con otras naves que vuelan solas.
+    Una nave que gira, acelera y sigue moviéndose por inercia, dispara torpedos y comparte el espacio con meteoritos que vuelan solos.
     Cada objeto se mueve en <strong>su propio hilo</strong> con física de movimiento uniformemente acelerado, y todo sigue el patrón <strong>MVP</strong>.
   </p>
 
   <div class="wip">
     <i class="ti ti-hammer" aria-hidden="true"></i>
-    <p><strong>En desarrollo.</strong> El juego no está terminado: lo voy ampliando en cada práctica. De momento hay movimiento, disparos y naves que vuelan solas; todavía no hay colisiones, puntuación ni final de partida.</p>
+    <p><strong>En desarrollo.</strong> El juego no está terminado: lo voy ampliando en cada práctica. De momento hay movimiento, disparos y meteoritos que vuelan solos; todavía no hay colisiones, puntuación ni final de partida.</p>
   </div>
 
   <div class="p-actions">
@@ -99,7 +99,7 @@
     <div>
       <div class="sim-stage" id="game-stage" style="aspect-ratio: 16 / 9;">
         <canvas id="game" tabindex="0" aria-label="Juego de naves. Flechas o A, D, W para moverse y espacio para disparar."></canvas>
-        <span class="stage-badge">mundo con bordes que dan la vuelta</span>
+        <span class="stage-badge">la nave y los meteoritos dan la vuelta; los torpedos no</span>
         <div class="stage-overlay" id="game-overlay">
           <div>
             <p id="game-overlay-text">Pulsa jugar para empezar</p>
@@ -191,13 +191,13 @@
       <h2 id="que-hace">Qué hace</h2>
       <p>
         Es el segundo programa de la práctica de sprites (el primero son las <a href="animaciones.html">animaciones</a>), y sobre él voy añadiendo cosas
-        en cada ejercicio. La ventana se abre maximizada y el mundo mide lo mismo que la pantalla. Lo que funciona ahora mismo:
+        en cada ejercicio. La ventana se abre maximizada, el mundo mide lo mismo que la pantalla y la nave nace en el centro mirando hacia arriba. Lo que funciona ahora mismo:
       </p>
       <ul>
         <li><strong>La nave del jugador</strong> gira, enciende el motor y conserva la velocidad cuando se suelta: si no hay empuje, sigue moviéndose por inercia.</li>
-        <li><strong>Torpedos</strong> con la tecla espacio: salen por delante de la nave, con su velocidad más la del disparo, y desaparecen a los 2,5 segundos. Hay una cadencia mínima de 0,25 s entre disparos.</li>
-        <li><strong>Otras naves</strong> (meteoritos) que cruzan la pantalla solas, cada una con su velocidad.</li>
-        <li><strong>El mundo da la vuelta</strong>: lo que sale por un borde aparece por el contrario.</li>
+        <li><strong>Torpedos</strong> con la tecla espacio: salen por delante de la nave, con su velocidad más la del disparo, y desaparecen a los 2,5 segundos o al llegar al borde de la pantalla. Hay una cadencia mínima de 0,25 s entre disparos.</li>
+        <li><strong>Meteoritos</strong> que cruzan la pantalla solos, cada uno con su imagen y su velocidad, y girados para mirar hacia donde viajan.</li>
+        <li><strong>El mundo da la vuelta</strong> para la nave y los meteoritos: lo que sale por un borde aparece por el contrario. Los torpedos no: se pierden por el borde.</li>
       </ul>
 
       <h3 id="estado-del-desarrollo">Estado del desarrollo</h3>
@@ -206,8 +206,10 @@
         <tbody>
           <tr><td>Giro, empuje e inercia con MRUA</td><td>Colisiones entre la nave, los torpedos y los meteoritos</td></tr>
           <tr><td>Constantes de la nave en una clase aparte</td><td>Puntuación y vidas</td></tr>
-          <tr><td>Torpedos con vida limitada y cadencia mínima</td><td>Final de partida y reinicio</td></tr>
+          <tr><td>Torpedos con vida limitada, cadencia mínima y que desaparecen en el borde</td><td>Final de partida y reinicio</td></tr>
           <tr><td>Clase abstracta <code>DinamicObject</code> con <code>Nave</code>, <code>Torpedo</code> y <code>Meteorito</code></td><td>Sonido y más tipos de enemigos</td></tr>
+          <tr><td>Meteoritos con su imagen, orientados hacia donde viajan</td><td></td></tr>
+          <tr><td>La nave nace en el centro mirando hacia arriba</td><td></td></tr>
         </tbody>
       </table></div>
 
@@ -227,8 +229,8 @@
 ├── model/
 │   ├── DinamicObject.java    clase abstracta: hilo propio + física
 │   ├── Nave.java             la nave del jugador: empuje y giro
-│   ├── Torpedo.java          vive unos segundos y desaparece
-│   ├── Meteorito.java        vuela solo por inercia
+│   ├── Torpedo.java          vive unos segundos o hasta llegar al borde
+│   ├── Meteorito.java        vuela solo por inercia, mirando hacia donde va
 │   ├── DatosDinamicObject    record con el estado físico (posición, velocidad, aceleración, ángulo)
 │   └── Modelo.java           la nave, la lista de meteoritos y la de torpedos
 ├── presenter/
@@ -265,6 +267,8 @@ classDiagram
         #getEmpuje() double
         #getGiro() double
         +haExpirado() boolean
+        #daLaVuelta() boolean
+        +isFueraDelMundo() boolean
     }
     class Nave {
         -volatile double giro
@@ -276,6 +280,7 @@ classDiagram
         -double vida
         -long inicio
         +haExpirado() boolean
+        #daLaVuelta() false
     }
     class Meteorito
     class Runnable {
@@ -288,12 +293,12 @@ classDiagram
 </pre>
       </div>
       <div class="table-wrap"><table>
-        <thead><tr><th>Clase</th><th>getEmpuje()</th><th>getGiro()</th><th>haExpirado()</th></tr></thead>
+        <thead><tr><th>Clase</th><th>getEmpuje()</th><th>getGiro()</th><th>haExpirado()</th><th>daLaVuelta()</th></tr></thead>
         <tbody>
-          <tr><td><code>DinamicObject</code></td><td>0</td><td>0</td><td>nunca</td></tr>
-          <tr><td><code>Nave</code></td><td>el que pide el jugador</td><td>el que pide el jugador</td><td>nunca</td></tr>
-          <tr><td><code>Torpedo</code></td><td>0 (va por inercia)</td><td>0</td><td>tras <code>VIDA_TORPEDO</code> segundos</td></tr>
-          <tr><td><code>Meteorito</code></td><td>0</td><td>0</td><td>nunca</td></tr>
+          <tr><td><code>DinamicObject</code></td><td>0</td><td>0</td><td>nunca</td><td>sí</td></tr>
+          <tr><td><code>Nave</code></td><td>el que pide el jugador</td><td>el que pide el jugador</td><td>nunca</td><td>sí</td></tr>
+          <tr><td><code>Torpedo</code></td><td>0 (va por inercia)</td><td>0</td><td>tras <code>VIDA_TORPEDO</code> segundos o al salirse del mundo</td><td>no</td></tr>
+          <tr><td><code>Meteorito</code></td><td>0</td><td>0</td><td>nunca</td><td>sí</td></tr>
         </tbody>
       </table></div>
 
@@ -307,7 +312,7 @@ classDiagram
         <li><strong>Velocidad nueva</strong>: <code>v₁ = v₀ + a · dt</code>.</li>
         <li><strong>Posición nueva</strong> con la velocidad media: <code>x₁ = x₀ + (v₀ + v₁) / 2 · dt</code>.</li>
         <li><strong>Giro</strong>: <code>ángulo₁ = ángulo₀ + giro · dt</code>.</li>
-        <li><strong>Bordes</strong>: si la posición se sale por un lado, pasa al contrario.</li>
+        <li><strong>Bordes</strong>: si la posición se sale por un lado, pasa al contrario cuando <code>daLaVuelta()</code> es <code>true</code>; si no (el torpedo), se marca <code>fueraDelMundo</code> y <code>haExpirado()</code> lo termina.</li>
       </ol>
 <pre data-lang="java" data-file="model/DinamicObject.java · integrar()">
 private DatosDinamicObject integrar(DatosDinamicObject d) {
@@ -326,10 +331,20 @@ private DatosDinamicObject integrar(DatosDinamicObject d) {
     double nuevaX = d.posX() + (d.speedX() + nuevaVx) * 0.5 * dt;   // velocidad media
     double nuevaY = d.posY() + (d.speedY() + nuevaVy) * 0.5 * dt;
 
-    if (nuevaX > anchoMundo) nuevaX = 0;
-    if (nuevaX < 0) nuevaX = anchoMundo;
-    if (nuevaY > altoMundo) nuevaY = 0;
-    if (nuevaY < 0) nuevaY = altoMundo;
+    if (nuevaX > anchoMundo || nuevaX < 0) {
+        if (daLaVuelta()) {
+            nuevaX = nuevaX > anchoMundo ? 0 : anchoMundo;
+        } else {
+            fueraDelMundo = true;            // el torpedo no da la vuelta
+        }
+    }
+    if (nuevaY > altoMundo || nuevaY < 0) {
+        if (daLaVuelta()) {
+            nuevaY = nuevaY > altoMundo ? 0 : altoMundo;
+        } else {
+            fueraDelMundo = true;
+        }
+    }
 
     double nuevoAng = d.angle() + getGiro() * dt;
     return new DatosDinamicObject(ahora, nuevaX, nuevaY, nuevaVx, nuevaVy, accX, accY, nuevoAng);
@@ -425,7 +440,7 @@ for (Sprite s : actuales) {
       <div class="table-wrap"><table>
         <thead><tr><th>Constante</th><th>Valor</th><th>Qué es</th></tr></thead>
         <tbody>
-          <tr><td><code>ANGULO</code></td><td>90°</td><td>Ángulo inicial (0 = derecha, 90 = abajo)</td></tr>
+          <tr><td><code>ANGULO</code></td><td>270°</td><td>Ángulo inicial (0 = derecha, 90 = abajo, 270 = arriba)</td></tr>
           <tr><td><code>THRUST</code></td><td>200 px/s²</td><td>Empuje del motor mientras se pulsa ↑</td></tr>
           <tr><td><code>GIRO</code></td><td>180 °/s</td><td>Velocidad de giro</td></tr>
           <tr><td><code>SIZE</code></td><td>50 px</td><td>Lado del cuadrado de la nave</td></tr>
