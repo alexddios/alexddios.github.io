@@ -48,6 +48,8 @@ content:
         options:
           multiple: true
           values:
+            - value: moviles
+              label: Apps móviles
             - value: psp
               label: Hilos y procesos (PSP)
             - value: juegos

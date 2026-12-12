@@ -1,5 +1,49 @@
 [
   {
+    "id": "estudi-multimedia",
+    "nombre": "Estudio Multimedia",
+    "tipo": "React Native · Expo · Multimedia",
+    "etapa": "Apps móviles",
+    "categorias": [
+      "moviles",
+      "graficos"
+    ],
+    "color": "vio",
+    "icono": "ti-photo-video",
+    "resumen": "App móvil con imágenes, audio, vídeo y animaciones: fotos de la galería o la cámara que se redimensionan y convierten a JPEG, PNG o WebP, notas de voz y vídeo local, remoto y HLS con controles propios. Se puede probar aquí.",
+    "etiquetas": [
+      "React Native",
+      "Expo",
+      "expo-video",
+      "expo-audio",
+      "Animated"
+    ],
+    "pagina": "proyectos/estudi-multimedia.html",
+    "repo": "https://github.com/alexddios/pm03-estudi-multimedia"
+  },
+  {
+    "id": "myplaces",
+    "nombre": "MyPlaces",
+    "tipo": "React Native · Expo · API REST",
+    "etapa": "Apps móviles",
+    "categorias": [
+      "moviles",
+      "redes"
+    ],
+    "color": "acc",
+    "icono": "ti-map-pin",
+    "resumen": "App móvil para guardar lugares de interés y descubrir otros cerca: formulario con validación, datos guardados con AsyncStorage, consulta a la API de Wikipedia, ubicación con permisos y aviso sin red. Se puede probar aquí.",
+    "etiquetas": [
+      "React Native",
+      "Expo Router",
+      "AsyncStorage",
+      "fetch",
+      "expo-location"
+    ],
+    "pagina": "proyectos/myplaces.html",
+    "repo": "https://github.com/alexddios/pm02-myplaces"
+  },
+  {
     "id": "videojuego",
     "nombre": "Videojuego de naves",
     "tipo": "Java · Swing · Física 2D",

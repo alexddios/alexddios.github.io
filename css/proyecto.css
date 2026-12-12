@@ -464,3 +464,33 @@ input.mx-cell[data-fuera] { opacity: .25; text-decoration: line-through; }
 .legal-resumen { margin-top: 2rem; max-width: 46rem; padding: 1.1rem 1.3rem; border-radius: var(--radius); background: var(--c-soft); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); }
 .legal-resumen-titulo { margin: 0 0 .5rem; font-family: var(--f-mono); font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--c); display: flex; align-items: center; gap: .4rem; }
 .legal-resumen ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .3rem; color: var(--text-soft); }
+
+/* Apps móviles: la app de Expo exportada para la web, dentro de un marco de móvil */
+.app-shell { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
+.phone-stage {
+  display: grid; place-items: center; padding: 1.6rem 1rem; border-radius: var(--radius);
+  background:
+    radial-gradient(60% 55% at 50% 40%, color-mix(in srgb, var(--c) 18%, transparent), transparent 70%),
+    var(--bg-soft);
+  border: 1px solid var(--border);
+}
+.phone {
+  position: relative; width: min(100%, 360px); aspect-ratio: 9 / 18.5;
+  padding: 11px; border-radius: 46px; background: #0b0b0d;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 30px 70px -25px rgba(0,0,0,.75), inset 0 0 0 2px #24262c;
+}
+.phone::before {
+  content: ''; position: absolute; top: 19px; left: 50%; width: 84px; height: 22px; transform: translateX(-50%);
+  border-radius: 12px; background: #0b0b0d; z-index: 2; pointer-events: none;
+}
+.phone iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: 36px; background: #fff; }
+.phone-caption { margin: .9rem 0 0; font-family: var(--f-mono); font-size: .72rem; color: var(--muted); text-align: center; }
+.app-pasos { margin: 0; padding-left: 1.1rem; display: grid; gap: .45rem; font-size: .88rem; color: var(--text-soft); }
+.app-pasos strong { color: var(--text); }
+.app-swatches { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .35rem; }
+.app-swatches span {
+  display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .55rem .2rem .3rem; border-radius: 999px;
+  font-family: var(--f-mono); font-size: .7rem; color: var(--text-soft); background: var(--surface); border: 1px solid var(--border);
+}
+.app-swatches i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+@media (max-width: 900px) { .app-shell { grid-template-columns: minmax(0, 1fr); } }

@@ -7,6 +7,18 @@
     <image:image><image:loc>https://alexddios.github.io/assets/og/portada.jpg</image:loc></image:image>
   </url>
   <url>
+    <loc>https://alexddios.github.io/proyectos/estudi-multimedia</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://alexddios.github.io/assets/og/estudi-multimedia.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://alexddios.github.io/proyectos/myplaces</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://alexddios.github.io/assets/og/myplaces.jpg</image:loc></image:image>
+  </url>
+  <url>
     <loc>https://alexddios.github.io/proyectos/videojuego</loc>
     <lastmod>2026-12-10</lastmod>
     <priority>0.8</priority>

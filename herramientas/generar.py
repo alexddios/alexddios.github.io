@@ -43,7 +43,7 @@ CABECERA_PROYECTOS = """/* ═════════════════�
    nombre      título de la tarjeta
    tipo        línea pequeña de arriba
    etapa       etiqueta de la esquina
-   categorias  para los filtros: psp · juegos · graficos · redes
+   categorias  para los filtros: moviles · psp · juegos · graficos · redes
    color       acc (menta) · vio (violeta) · amb (ámbar) · ros (rosa)
    icono       icono de Tabler (https://tabler.io/icons) si no hay visual
    visual      opcional: { sprite, frames, ancho, alto, ms } o { imagen, girar }

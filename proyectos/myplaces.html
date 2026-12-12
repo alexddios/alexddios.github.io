@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyPlaces — Álex De Dios</title>
+  <meta name="description" content="App móvil en React Native y Expo para guardar lugares de interés: formulario con validación, AsyncStorage, API de Wikipedia, ubicación y estado de la red. Se puede probar en el navegador." />
+  <meta name="theme-color" content="#0d0f12" />
+  <!-- seo -->
+  <link rel="canonical" href="https://alexddios.github.io/proyectos/myplaces" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Álex De Dios" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:title" content="MyPlaces — Álex De Dios" />
+  <meta property="og:description" content="App móvil en React Native y Expo para guardar lugares de interés: formulario con validación, AsyncStorage, API de Wikipedia, ubicación y estado de la red. Se puede probar en el navegador." />
+  <meta property="og:url" content="https://alexddios.github.io/proyectos/myplaces" />
+  <meta property="og:image" content="https://alexddios.github.io/assets/og/myplaces.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="MyPlaces — Álex De Dios" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MyPlaces — Álex De Dios" />
+  <meta name="twitter:description" content="App móvil en React Native y Expo para guardar lugares de interés: formulario con validación, AsyncStorage, API de Wikipedia, ubicación y estado de la red. Se puede probar en el navegador." />
+  <meta name="twitter:image" content="https://alexddios.github.io/assets/og/myplaces.jpg" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "MyPlaces", "description": "App móvil en React Native y Expo para guardar lugares de interés: formulario con validación, AsyncStorage, API de Wikipedia, ubicación y estado de la red.", "url": "https://alexddios.github.io/proyectos/myplaces", "image": "https://alexddios.github.io/assets/og/myplaces.jpg", "codeRepository": "https://github.com/alexddios/pm02-myplaces", "programmingLanguage": "JavaScript", "inLanguage": "es", "author": {"@type": "Person", "name": "Álex De Dios", "url": "https://alexddios.github.io/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://alexddios.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Proyectos", "item": "https://alexddios.github.io/#proyectos"}, {"@type": "ListItem", "position": 3, "name": "MyPlaces", "item": "https://alexddios.github.io/proyectos/myplaces"}]}</script>
+  <!-- /seo -->
+  <link rel="icon" href="../icon.svg" type="image/svg+xml" />
+  <link rel="alternate icon" href="../favicon.ico" />
+  <link rel="apple-touch-icon" href="../icon.png" />
+  <script>
+    (function () {
+      var t = localStorage.getItem('tema');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      document.documentElement.classList.add('js');
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/proyecto.css" />
+</head>
+<body class="page-project" data-id="myplaces" data-color="acc">
+
+<a class="skip" href="#main">Saltar al contenido</a>
+<div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+<div class="grid-bg" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="../" class="logo" aria-label="Inicio"><span class="logo-prompt">~/</span>alex<span class="logo-dot">.</span>deDios<span class="logo-cursor" aria-hidden="true">_</span></a>
+    <a href="../#proyectos" class="nav-back"><i class="ti ti-arrow-left" aria-hidden="true"></i> Proyectos</a>
+    <div class="nav-actions">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Cambiar tema"><i class="ti ti-sun" aria-hidden="true"></i></button>
+      <a href="../CurrículumVitae.pdf" class="btn btn-small nav-cv" download><i class="ti ti-download" aria-hidden="true"></i> CV</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="container p-hero">
+  <p class="crumbs"><a href="../">inicio</a><span class="sep">/</span><a href="../#proyectos">proyectos</a><span class="sep">/</span><span>myplaces</span></p>
+  <p class="p-eyebrow">Programación multimedia y dispositivos móviles · UT2 · Práctica 2</p>
+  <h1 class="p-title">MyPlaces<br><span>tus lugares de interés</span></h1>
+  <p class="p-lead">
+    App móvil hecha con <strong>React Native y Expo</strong> para guardar los sitios que te gustan y descubrir otros cerca:
+    lista con detalle, formulario con validación, datos que <strong>sobreviven al cerrar la app</strong>, consulta a la API de Wikipedia,
+    ubicación con permisos y aviso cuando no hay red.
+  </p>
+  <div class="p-actions">
+    <a href="#simulacion" class="btn btn-primary"><i class="ti ti-device-mobile" aria-hidden="true"></i> Probar la app</a>
+    <a href="https://github.com/alexddios/pm02-myplaces" target="_blank" rel="noopener" class="btn btn-ghost"><i class="ti ti-brand-github" aria-hidden="true"></i> Ver el código</a>
+    <a href="https://github.com/alexddios/pm02-myplaces#readme" target="_blank" rel="noopener" class="btn btn-ghost"><i class="ti ti-file-text" aria-hidden="true"></i> README y pruebas</a>
+  </div>
+  <dl class="p-facts">
+    <div class="p-fact"><dt>tecnología</dt><dd>React Native · Expo SDK 58</dd></div>
+    <div class="p-fact"><dt>pantallas</dt><dd>4 con Expo Router</dd></div>
+    <div class="p-fact"><dt>datos</dt><dd>AsyncStorage</dd></div>
+    <div class="p-fact"><dt>API</dt><dd>Wikipedia GeoSearch</dd></div>
+  </dl>
+</section>
+
+<section class="container sim" id="simulacion">
+  <div class="sim-head">
+    <h2><i class="ti ti-device-mobile" aria-hidden="true"></i> Pruébala</h2>
+    <p class="sim-note">// Es la misma app, exportada para la web con <code>npx expo export -p web</code>. Lo que guardes se queda en este navegador.</p>
+  </div>
+
+  <div class="sim-shell app-shell">
+    <div class="phone-stage">
+      <div class="phone">
+        <iframe src="../apps/myplaces/" title="MyPlaces funcionando" loading="lazy" allow="geolocation"></iframe>
+      </div>
+      <p class="phone-caption">apps/myplaces · versión web</p>
+    </div>
+
+    <div class="sim-side">
+      <div class="panel">
+        <p class="panel-title"><i class="ti ti-list-check" aria-hidden="true"></i> Qué probar</p>
+        <ol class="app-pasos">
+          <li><strong>Añadir lugar</strong> e intentar guardar sin nombre: sale el aviso debajo del campo.</li>
+          <li>Guardar uno, <strong>recargar la app</strong> y comprobar que sigue en la lista.</li>
+          <li>Entrar en <strong>Descubrir</strong>: lugares de Wikipedia a menos de 10 km de Palma. Cada uno abre su artículo.</li>
+          <li><strong>Usar mi ubicación</strong> pide permiso al navegador. Si lo deniegas, avisa y sigue con Palma.</li>
+          <li>Borrar todos los lugares para ver la <strong>lista vacía</strong>.</li>
+        </ol>
+        <div class="btn-row" style="margin-top:1rem">
+          <button type="button" class="sbtn primary" data-app-recargar><i class="ti ti-refresh"></i> Recargar la app</button>
+          <button type="button" class="sbtn" data-app-borrar="llocs"><i class="ti ti-trash"></i> Borrar datos</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <p class="panel-title"><i class="ti ti-palette" aria-hidden="true"></i> Diseño</p>
+        <p class="ctrl-help" style="margin:0">Un color por categoría, con su icono, en la lista, el detalle y el formulario:</p>
+        <div class="app-swatches">
+          <span><i style="background:#2f855a"></i>Naturaleza</span>
+          <span><i style="background:#b7791f"></i>Arquitectura</span>
+          <span><i style="background:#2b6cb0"></i>Mar</span>
+          <span><i style="background:#6b46c1"></i>Otros</span>
+        </div>
+        <a class="sbtn sm" style="margin-top:1rem" href="../apps/myplaces/" target="_blank" rel="noopener"><i class="ti ti-external-link"></i> Abrir a pantalla completa</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="doc-wrap">
+  <div class="container doc-layout">
+    <aside class="toc" aria-label="Índice">
+      <p class="toc-title">En esta página</p>
+      <ol id="toc-list"></ol>
+    </aside>
+
+    <article class="doc">
+      <h2 id="que-hace">Qué hace</h2>
+      <p>La práctica pedía seis apartados, de la A a la F. Cada uno está en una parte concreta de la app:</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Apartado</th><th>Qué hace la app</th></tr></thead>
+        <tbody>
+          <tr><td>A · Navegación y componentes</td><td>Lista, detalle (<code>/detall/[id]</code>) y formulario. Componentes reutilizables como <code>TarjetaLugar</code>, <code>EstadoConexion</code> y <code>Boton</code>.</td></tr>
+          <tr><td>B · Formulario y validación</td><td>Nombre, descripción y categoría. No deja guardar un nombre vacío ni solo con espacios, y vuelve a la lista al guardar.</td></tr>
+          <tr><td>C · Persistencia local</td><td>Los lugares se guardan con AsyncStorage y se recuperan al reiniciar. Se pueden eliminar y hay mensaje de lista vacía.</td></tr>
+          <tr><td>D · Consulta HTTP</td><td>«Descubrir» consulta una API pública con <code>fetch</code>, con estados de carga, error con «Reintentar» y lista vacía.</td></tr>
+          <tr><td>E · Ubicación y permisos</td><td>«Usar mi ubicación» pide permiso, busca lugares cerca del usuario y, si se deniega, avisa y sigue con Palma.</td></tr>
+          <tr><td>F · Conectividad</td><td>Etiqueta con el estado y el tipo de red. Sin conexión no se consulta la API, y al volver la red carga sola.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2 id="pantallas">Pantallas y navegación</h2>
+      <p>Con <strong>Expo Router</strong> cada archivo de <code>src/app</code> es una pantalla, y <code>_layout.jsx</code> las apila con un <code>Stack</code>. La home pinta su propia cabecera grande; las demás usan la barra con el color de la marca.</p>
+      <pre class="ascii">src/
+├── app/
+│   ├── _layout.jsx          Stack + LugarProvider (los datos llegan a todas las pantallas)
+│   ├── index.jsx            lista de lugares
+│   ├── detall/[id].jsx      detalle: el id llega en la ruta
+│   ├── nuevo-lugar.jsx      formulario
+│   └── descubrir.jsx        API, ubicación y red
+├── components/
+│   ├── TarjetaLugar.jsx     una fila de la lista
+│   ├── EstadoConexion.jsx   etiqueta de la red
+│   ├── IconoCategoria.jsx   icono y color de la categoría
+│   └── Boton.jsx            botón común (principal, secundario, suave, peligro)
+├── context/lugares.jsx      estado global + AsyncStorage
+├── constants/               colores, radios, sombra y categorías
+└── data/llocs.js            los 3 lugares de ejemplo</pre>
+
+      <h2 id="persistencia">Persistencia con AsyncStorage</h2>
+      <p>Los lugares viven en un <strong>contexto de React</strong>, así cualquier pantalla puede leerlos o cambiarlos. Dos efectos se encargan de guardarlos:</p>
+<pre data-lang="jsx" data-file="src/context/lugares.jsx">
+// Al arrancar: se leen los guardados (o los de ejemplo si no hay nada)
+useEffect(() => {
+  async function cargar() {
+    try {
+      const text = await AsyncStorage.getItem('llocs');
+      setLugares(text ? JSON.parse(text) : llocs);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setCargado(true);
+    }
+  }
+  cargar();
+}, []);
+
+// Cada vez que cambia la lista: se guarda entera como JSON
+useEffect(() => {
+  if (!cargado) return;
+  async function guardar() {
+    try {
+      await AsyncStorage.setItem('llocs', JSON.stringify(lugares));
+    } catch (e) {
+      console.log(e);
+    }
+  }
+  guardar();
+}, [lugares, cargado]);
+</pre>
+      <div class="callout">
+        <i class="ti ti-info-circle" aria-hidden="true"></i>
+        <p><code>cargado</code> evita un error sutil: sin él, el segundo efecto guardaría la lista de ejemplo <em>antes</em> de que termine la lectura y machacaría lo que había.</p>
+      </div>
+
+      <h2 id="api">Consulta a la API de Wikipedia</h2>
+      <p>La API de MediaWiki tiene una búsqueda geográfica gratuita y sin clave: devuelve los artículos cercanos a unas coordenadas con la distancia a cada uno. Se pide con un radio de 10 km (el máximo) y 30 resultados.</p>
+<pre data-lang="jsx" data-file="src/app/descubrir.jsx">
+const respuesta = await fetch(crearUrl(coordenadas.latitud, coordenadas.longitud), {
+  // Wikipedia rechaza las peticiones que no dicen qué aplicación las hace
+  headers: { 'User-Agent': 'MyPlaces/1.0 (practica DAM)' },
+});
+if (!respuesta.ok) throw new Error(`Respuesta HTTP ${respuesta.status}`);
+const datos = await respuesta.json();
+setResultados(datos.query?.geosearch || []);
+</pre>
+      <p>La pantalla tiene cuatro estados, y el orden de los <code>if</code> importa: <strong>sin red</strong> va antes que <strong>cargando</strong>, porque sin red no se hace la consulta y se quedaría cargando para siempre.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Estado</th><th>Qué se ve</th></tr></thead>
+        <tbody>
+          <tr><td>Sin conexión</td><td>Icono, mensaje y la etiqueta en rojo. Cuando vuelve la red, el efecto se repite solo.</td></tr>
+          <tr><td>Cargando</td><td>Indicador de actividad y «Buscando lugares…».</td></tr>
+          <tr><td>Error</td><td>Mensaje y botón «Reintentar», que cambia un contador para repetir el <code>useEffect</code>.</td></tr>
+          <tr><td>Resultados</td><td>Lista numerada con la distancia en una etiqueta; tocar un lugar abre su artículo.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2 id="permisos">Ubicación y permisos</h2>
+      <p>El permiso <strong>solo se pide al pulsar</strong> «Usar mi ubicación», no al abrir la app: así el usuario sabe para qué es. Con <code>expo-location</code>:</p>
+<pre data-lang="jsx" data-file="src/app/descubrir.jsx · usarMiUbicacion()">
+const { status } = await Location.requestForegroundPermissionsAsync();
+if (status !== 'granted') {
+  setAvisoUbicacion('No has dado permiso de ubicación. Se muestran lugares de Palma.');
+  return;
+}
+const pos = await Location.getCurrentPositionAsync({});
+setCoordenadas({ latitud: pos.coords.latitude, longitud: pos.coords.longitude });
+</pre>
+      <p>Al cambiar <code>coordenadas</code>, el mismo efecto de la consulta se vuelve a ejecutar con el nuevo punto. Si falla el GPS (por ejemplo, desactivado) se muestra otro aviso y la app sigue funcionando.</p>
+
+      <h2 id="diseno">Diseño</h2>
+      <ul>
+        <li><strong>Un tema común</strong> en <code>constants/</code>: paleta verde azulado con naranja para la acción principal, radios y una sombra suave. Ninguna pantalla escribe colores a mano.</li>
+        <li><strong>Iconos de Ionicons</strong> importando solo esa fuente (<code>@expo/vector-icons/Ionicons</code>), para no cargar las demás.</li>
+        <li><strong>Errores donde se producen</strong>: el aviso de nombre vacío aparece debajo del campo, que se pone en rojo. <code>Alert.alert</code> no se ve en la web.</li>
+        <li><strong>Accesibilidad</strong>: botones con <code>accessibilityRole</code> y etiqueta, categorías como <code>radio</code> con su estado, y zonas táctiles de al menos 44 px.</li>
+        <li><strong>Pantallas anchas</strong>: el contenido no pasa de 640 px y se centra, para que en tablet o en la web no quede estirado.</li>
+      </ul>
+
+      <h2 id="pruebas">Pruebas</h2>
+      <p>Hechas con Expo Go en un emulador de Android Studio y en un móvil Android real (la ubicación no funcionaba en el emulador):</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>Caso</th><th>Resultado</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Añadir un lugar</td><td>Aparece en la lista</td></tr>
+          <tr><td>2</td><td>Cerrar Expo Go del todo y volver a abrir</td><td>Los lugares siguen ahí</td></tr>
+          <tr><td>3</td><td>Eliminar todos</td><td>«Todavía no tienes lugares», también tras reiniciar</td></tr>
+          <tr><td>4</td><td>Abrir «Descubrir» en modo avión y quitarlo</td><td>Aviso sin red; al volver la red carga sola</td></tr>
+          <tr><td>5</td><td>Denegar el permiso de ubicación</td><td>Aviso en rojo y se siguen viendo los lugares de Palma</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2 id="ejecutar">Ejecutarla</h2>
+      <p>Hace falta Node.js 20 o superior y, para el móvil, <strong>Expo Go</strong> para el SDK 58 en la misma wifi que el ordenador.</p>
+<pre data-lang="bash" data-file="terminal">
+npm install
+npx expo start      # QR para Expo Go · a: emulador Android · w: navegador
+</pre>
+      <p>En el navegador no hay GPS real ni tipo de red: la etiqueta solo dice «Conectado».</p>
+    </article>
+  </div>
+</section>
+
+<nav class="container p-next" id="p-next" aria-label="Otros proyectos"></nav>
+
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <p><strong>Álex De Dios</strong> · © <span id="year">2026</span> · Hecho a mano con HTML, CSS y JS. · <a class="footer-legal" href="../terminos.html">Términos y privacidad</a></p>
+    <a href="../" class="to-top">volver al portfolio <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+  </div>
+</footer>
+
+<script src="../js/base.js"></script>
+<script src="../js/proyectos.js"></script>
+<script src="../js/doc.js"></script>
+<script src="../js/sims/app-movil.js"></script>
+<script src="../js/terminal.js"></script>
+</body>
+</html>
