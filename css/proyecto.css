@@ -494,3 +494,16 @@ input.mx-cell[data-fuera] { opacity: .25; text-decoration: line-through; }
 }
 .app-swatches i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
 @media (max-width: 900px) { .app-shell { grid-template-columns: minmax(0, 1fr); } }
+
+/* Estación de recarga: los 20 hilos y su estado */
+.est-hilos { display: grid; grid-template-columns: repeat(10, 1fr); gap: .25rem; }
+.est-hilos span {
+  display: grid; place-items: center; aspect-ratio: 1; border-radius: 5px; font-family: var(--f-mono); font-size: .62rem;
+  background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+}
+.est-hilos [data-e="plaza"] { border-color: var(--vio); color: var(--vio); background: var(--vio-soft); }
+.est-hilos [data-e="carga"] { border-color: var(--acc); color: var(--acc); background: var(--acc-soft); }
+.est-hilos [data-e="energia"] { border-color: var(--ros); color: var(--ros); background: var(--ros-soft); }
+.est-hilos [data-e="fin"] { opacity: .55; }
+#est-canvas { cursor: pointer; }
+#est-canvas:focus-visible { outline: 2px solid var(--c); outline-offset: -2px; }

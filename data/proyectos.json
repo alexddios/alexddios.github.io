@@ -1,5 +1,27 @@
 [
   {
+    "id": "estacion",
+    "nombre": "Estación de recarga",
+    "tipo": "Java · Concurrencia · Swing",
+    "etapa": "Servicios y procesos",
+    "categorias": [
+      "psp",
+      "graficos"
+    ],
+    "color": "acc",
+    "icono": "ti-charging-pile",
+    "resumen": "Veinte coches, cada uno en su hilo, se reparten 4 plazas y una reserva de energía que otro hilo repone. Empezó como un examen de consola y ahora se ve animado, con la cola, los cables y el tráfico.",
+    "etiquetas": [
+      "Java SE",
+      "Hilos",
+      "wait/notifyAll",
+      "Swing",
+      "MVP"
+    ],
+    "pagina": "proyectos/estacion-recarga.html",
+    "repo": "https://github.com/alexddios/ex01-charging-station"
+  },
+  {
     "id": "estudi-multimedia",
     "nombre": "Estudio Multimedia",
     "tipo": "React Native · Expo · Multimedia",

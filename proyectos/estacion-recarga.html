@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estación de recarga — Álex De Dios</title>
+  <meta name="description" content="Simulación en Java de una estación de recarga: 20 vehículos, cada uno en su hilo, se reparten 4 plazas y una reserva de energía con wait/notifyAll. Animada con Swing y jugable en el navegador." />
+  <meta name="theme-color" content="#0d0f12" />
+  <!-- seo -->
+  <link rel="canonical" href="https://alexddios.github.io/proyectos/estacion-recarga" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Álex De Dios" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:title" content="Estación de recarga — Álex De Dios" />
+  <meta property="og:description" content="Simulación en Java de una estación de recarga: 20 vehículos, cada uno en su hilo, se reparten 4 plazas y una reserva de energía con wait/notifyAll. Animada con Swing y jugable en el navegador." />
+  <meta property="og:url" content="https://alexddios.github.io/proyectos/estacion-recarga" />
+  <meta property="og:image" content="https://alexddios.github.io/assets/og/estacion-recarga.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Estación de recarga — Álex De Dios" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Estación de recarga — Álex De Dios" />
+  <meta name="twitter:description" content="Simulación en Java de una estación de recarga: 20 vehículos, cada uno en su hilo, se reparten 4 plazas y una reserva de energía con wait/notifyAll. Animada con Swing y jugable en el navegador." />
+  <meta name="twitter:image" content="https://alexddios.github.io/assets/og/estacion-recarga.jpg" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "Estación de recarga", "description": "Simulación en Java de una estación de recarga: 20 vehículos, cada uno en su hilo, se reparten 4 plazas y una reserva de energía con wait/notifyAll. Animada con Swing y jugable en el navegador.", "url": "https://alexddios.github.io/proyectos/estacion-recarga", "image": "https://alexddios.github.io/assets/og/estacion-recarga.jpg", "codeRepository": "https://github.com/alexddios/ex01-charging-station", "programmingLanguage": "Java", "inLanguage": "es", "author": {"@type": "Person", "name": "Álex De Dios", "url": "https://alexddios.github.io/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://alexddios.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Proyectos", "item": "https://alexddios.github.io/#proyectos"}, {"@type": "ListItem", "position": 3, "name": "Estación de recarga", "item": "https://alexddios.github.io/proyectos/estacion-recarga"}]}</script>
+  <!-- /seo -->
+  <link rel="icon" href="../icon.svg" type="image/svg+xml" />
+  <link rel="alternate icon" href="../favicon.ico" />
+  <link rel="apple-touch-icon" href="../icon.png" />
+  <script>
+    (function () {
+      var t = localStorage.getItem('tema');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      document.documentElement.classList.add('js');
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/proyecto.css" />
+</head>
+<body class="page-project" data-id="estacion" data-color="acc">
+
+<a class="skip" href="#main">Saltar al contenido</a>
+<div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+<div class="grid-bg" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="../" class="logo" aria-label="Inicio"><span class="logo-prompt">~/</span>alex<span class="logo-dot">.</span>deDios<span class="logo-cursor" aria-hidden="true">_</span></a>
+    <a href="../#proyectos" class="nav-back"><i class="ti ti-arrow-left" aria-hidden="true"></i> Proyectos</a>
+    <div class="nav-actions">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Cambiar tema"><i class="ti ti-sun" aria-hidden="true"></i></button>
+      <a href="../CurrículumVitae.pdf" class="btn btn-small nav-cv" download><i class="ti ti-download" aria-hidden="true"></i> CV</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="container p-hero">
+  <p class="crumbs"><a href="../">inicio</a><span class="sep">/</span><a href="../#proyectos">proyectos</a><span class="sep">/</span><span>estacion-recarga</span></p>
+  <p class="p-eyebrow">Programación de servicios y procesos · Primer examen</p>
+  <h1 class="p-title">Estación<br><span>de recarga</span></h1>
+  <p class="p-lead">
+    Veinte vehículos, <strong>cada uno en su propio hilo</strong>, se reparten 4 plazas y una reserva de energía que se agota.
+    Otro hilo la repone mientras los demás siguen cargando, todo coordinado con <code>wait</code> y <code>notifyAll</code>.
+    Empezó como un examen de consola; después le añadí la versión gráfica.
+  </p>
+  <div class="p-actions">
+    <a href="#simulacion" class="btn btn-primary"><i class="ti ti-player-play" aria-hidden="true"></i> Probar la simulación</a>
+    <a href="https://github.com/alexddios/ex01-charging-station" target="_blank" rel="noopener" class="btn btn-ghost"><i class="ti ti-brand-github" aria-hidden="true"></i> Ver el código</a>
+    <a href="https://github.com/alexddios/ex01-charging-station#readme" target="_blank" rel="noopener" class="btn btn-ghost"><i class="ti ti-file-text" aria-hidden="true"></i> README</a>
+  </div>
+  <dl class="p-facts">
+    <div class="p-fact"><dt>lenguaje</dt><dd>Java 17+ · Swing</dd></div>
+    <div class="p-fact"><dt>arquitectura</dt><dd>MVP con interfaces</dd></div>
+    <div class="p-fact"><dt>sincronización</dt><dd>synchronized · wait/notifyAll</dd></div>
+    <div class="p-fact"><dt>hilos</dt><dd>20 vehículos + reabastecedor</dd></div>
+  </dl>
+</section>
+
+<section class="container sim" id="simulacion">
+  <div class="sim-head">
+    <h2><i class="ti ti-charging-pile" aria-hidden="true"></i> Simulación</h2>
+    <p class="sim-note">// Las mismas reglas, tiempos y dibujos que el programa en Java. La energía que pide cada vehículo es al azar, así que cada partida es distinta.</p>
+  </div>
+
+  <div class="sim-shell">
+    <div>
+      <div class="sim-stage" style="aspect-ratio: 1000 / 863;">
+        <canvas id="est-canvas" width="1000" height="863" tabindex="0" role="img" aria-label="Estación de recarga con cuatro plazas, la reserva de energía y la cola de vehículos. Pulsa Enter o haz clic para empezar."></canvas>
+      </div>
+      <div class="pc-sub"><span>Consola</span>
+        <label class="check"><input type="checkbox" id="est-consumo" /> Ver cada unidad</label>
+      </div>
+      <div class="log" id="est-log" style="height:170px"></div>
+    </div>
+
+    <div class="sim-side">
+      <div class="panel">
+        <div class="btn-row">
+          <button type="button" class="sbtn primary" id="est-iniciar"><i class="ti ti-player-play"></i> Iniciar simulación</button>
+          <button type="button" class="sbtn" id="est-pausa" disabled><i class="ti ti-player-pause"></i> Pausar</button>
+        </div>
+        <span class="mini-label" style="margin-top:.9rem">velocidad</span>
+        <div class="seg" id="est-velocidad" role="group" aria-label="Velocidad">
+          <button type="button" data-v="0.5" aria-pressed="false">0,5×</button>
+          <button type="button" data-v="1" aria-pressed="true">1×</button>
+          <button type="button" data-v="2" aria-pressed="false">2×</button>
+          <button type="button" data-v="4" aria-pressed="false">4×</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <p class="panel-title"><i class="ti ti-cpu" aria-hidden="true"></i> Los 20 hilos</p>
+        <div class="est-hilos" id="est-hilos"></div>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--vio)"></i> espera plaza</span>
+          <span><i class="sw" style="background:var(--acc)"></i> cargando</span>
+          <span><i class="sw" style="background:var(--ros)"></i> sin energía</span>
+        </div>
+        <dl class="stats" style="margin-top:1rem">
+          <div><dt>reabastecedor</dt><dd id="est-reab">sin arrancar</dd></div>
+        </dl>
+      </div>
+
+      <div class="panel">
+        <p class="panel-title"><i class="ti ti-calculator" aria-hidden="true"></i> ¿Cuadra la energía?</p>
+        <p class="ctrl-help" style="margin:0 0 .5rem">Inicial + repuesta − suministrada = reserva. Si se perdiera una unidad por una condición de carrera, no cuadraría.</p>
+        <p id="est-suma" style="margin:0;font-family:var(--f-mono);font-size:.8rem;color:var(--c)"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="doc-wrap">
+  <div class="container doc-layout">
+    <aside class="toc" aria-label="Índice">
+      <p class="toc-title">En esta página</p>
+      <ol id="toc-list"></ol>
+    </aside>
+
+    <article class="doc">
+      <h2 id="reglas">El problema</h2>
+      <p>El examen daba la clase <code>Estadisticas</code> y pedía programar la estación con estas reglas:</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Regla</th><th>Valor</th></tr></thead>
+        <tbody>
+          <tr><td>Vehículos</td><td>20, llega uno cada 200 ms</td></tr>
+          <tr><td>Plazas</td><td>4. El que no tiene sitio, espera</td></tr>
+          <tr><td>Energía que pide cada uno</td><td>Entre 10 y 20 unidades, al azar</td></tr>
+          <tr><td>Carga</td><td>De una en una, cada 100 ms</td></tr>
+          <tr><td>Reserva</td><td>Empieza en 100 y la comparten las 4 plazas</td></tr>
+          <tr><td>Reabastecimiento</td><td>Empieza con 30 o menos, tarda 3 s y suma 70</td></tr>
+          <tr><td>Cierre</td><td>Al salir el último. Si había una reposición a medias, no se incorpora</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2 id="hilos">Los hilos</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Hilo</th><th>Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td><code>Vehiculo</code> × 20</td><td>Llega, ocupa plaza, carga unidad a unidad y se va.</td></tr>
+          <tr><td><code>Reabastecedor</code></td><td>Duerme en <code>wait()</code> hasta que la reserva baja a 30, repone y vuelve a esperar.</td></tr>
+          <tr><td><code>Llegadas</code></td><td>Arranca los vehículos de uno en uno, con 200 ms entre ellos.</td></tr>
+          <tr><td><code>Vigilante</code></td><td>Hace los <code>join()</code> y muestra el resumen. Si los hiciera el hilo de Swing, la ventana se congelaría.</td></tr>
+          <tr><td>Repintado de la vista</td><td>Cada 16 ms pide una foto del estado y la pinta.</td></tr>
+        </tbody>
+      </table></div>
+<pre data-lang="java" data-file="model/Vehiculo.java · run()">
+estacion.llegar(id, energia);
+estacion.ocuparPlaza(id);
+for (int i = 0; i &lt; energia; i++) {
+    estacion.consumirUnidad(id);
+    Thread.sleep(100); // fuera de synchronized: las 4 plazas cargan a la vez
+}
+estacion.liberarPlaza(id);
+</pre>
+
+      <h2 id="sincronizacion">La estación: un solo cerrojo</h2>
+      <p>Todo lo que comparten los hilos (plazas, cola y reserva) está en <code>Estacion</code>, y todos sus métodos son <code>synchronized</code>. Quien no puede seguir espera con <code>wait()</code>, que suelta el cerrojo:</p>
+<pre data-lang="java" data-file="model/Estacion.java">
+public synchronized void ocuparPlaza(int id) throws InterruptedException {
+    while (plazasLibres == 0 || cola.peek() != id) {
+        wait();
+    }
+    cola.remove();
+    plazasLibres--;
+    datos.plazaOcupada(id);
+    notifyAll(); // si queda otra plaza libre, que pase el siguiente
+}
+
+public synchronized void consumirUnidad(int id) throws InterruptedException {
+    while (energia == 0) {
+        wait();
+    }
+    energia--;
+    datos.consumo(id, energia);
+    notifyAll(); // el reabastecedor vuelve a mirar si ya toca
+}
+</pre>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Quién espera</th><th>Hasta que…</th><th>Quién lo despierta</th></tr></thead>
+        <tbody>
+          <tr><td>Vehículo en la cola</td><td>Hay plaza y es el primero</td><td>El que libera la plaza, o el que acaba de entrar</td></tr>
+          <tr><td>Vehículo en la plaza</td><td>La reserva es mayor que 0</td><td>El reabastecedor al terminar</td></tr>
+          <tr><td>Reabastecedor</td><td>Quedan 30 o menos, o la estación cierra</td><td>Cada unidad consumida, o el último vehículo</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout">
+        <i class="ti ti-bell-ringing" aria-hidden="true"></i>
+        <p>Por eso hay <strong><code>notifyAll()</code></strong> y no <code>notify()</code>: en el mismo cerrojo esperan hilos por tres motivos distintos. <code>notify()</code> despierta a uno cualquiera, y si ese no puede seguir, el que sí podía se queda dormido.</p>
+      </div>
+      <ul>
+        <li><strong><code>while</code> y no <code>if</code>:</strong> al despertar, otro hilo puede haberse llevado la plaza o la energía, así que hay que volver a comprobar.</li>
+        <li><strong>La cola es explícita:</strong> <code>synchronized</code> no garantiza el orden en que entran los hilos. Con una <code>Queue</code> de ids, solo pasa el que está el primero.</li>
+        <li><strong>Los <code>sleep()</code> van fuera del cerrojo:</strong> si el reabastecedor durmiera sus 3 segundos con él, nadie podría cargar ni salir mientras tanto.</li>
+      </ul>
+
+      <h2 id="cierre">Cerrar sin dejar hilos colgados</h2>
+      <p>El reabastecedor podría quedarse para siempre en <code>wait()</code> cuando ya no quedan vehículos. El último en salir cierra la estación y lo despierta, y el método le contesta si tiene que reponer o terminar:</p>
+<pre data-lang="java" data-file="model/Estacion.java">
+// Devuelve true si hay que reponer y false si la estación ha cerrado.
+public synchronized boolean esperarReabastecimiento() throws InterruptedException {
+    while (energia &gt; 30 &amp;&amp; !cerrada) {
+        wait();
+    }
+    if (cerrada) {
+        return false;
+    }
+    datos.inicioReabastecimiento();
+    return true;
+}
+</pre>
+      <p>Si la estación cierra mientras está reponiendo, termina los 3 segundos pero esas 70 unidades no se suman. En la consola sale como <code>incorporada: false</code>.</p>
+
+      <h2 id="grafica">De la consola a la ventana</h2>
+      <p>La regla que me puse fue <strong>no cambiar las clases del examen</strong>. La estación ya avisaba de todo a <code>Estadisticas</code>, así que <code>EstadisticasGraficas</code> hereda de ella, imprime lo mismo con <code>super</code> y además apunta el estado:</p>
+<pre data-lang="java" data-file="model/EstadisticasGraficas.java">
+@Override
+public synchronized void consumo(int id, int restante) {
+    super.consumo(id, restante);
+    cargadas.put(id, cargadas.get(id) + 1);
+    energia = restante;
+    suministrada++;
+}
+</pre>
+      <p>La vista no toca los hilos. Cada 16 ms recibe una <code>Foto</code>, un <code>record</code> con una copia del estado, la compara con la anterior y anima lo que ha cambiado: coches que entran y salen, los cables, los «+1» y el depósito.</p>
+      <div class="diagram">
+<pre class="mermaid">
+flowchart LR
+    subgraph view
+      V[View] --> E[Escena]
+      E --- A[Actor · Efecto]
+      E --- C[Catalogo · Imagenes]
+      V --- CP[ControlPanel]
+    end
+    subgraph presenter
+      P[Presenter]
+    end
+    subgraph model
+      M[Model] --> ES[Estacion]
+      VE[Vehiculo x20] --> ES
+      R[Reabastecedor] --> ES
+      ES --> EG[EstadisticasGraficas]
+      M -.-> F[Foto]
+    end
+    V -- IPresenter --> P
+    P -- IView --> V
+    P -- IModel --> M
+</pre>
+      </div>
+
+      <h3 id="trafico">El tráfico</h3>
+      <p>En el modelo una plaza se ocupa al instante, pero un coche tarda en aparcar. Por eso cada vehículo en pantalla es un <code>Actor</code> con su ruta y su fase (cola, entrando, aparcado, saliendo) que se mueve sin pisar a los demás: primero pasa quien sale y, en la cola, quien llegó antes. El dibujo puede ir un poco por detrás, pero los números siempre son los del modelo.</p>
+
+      <h2 id="navegador">La versión del navegador</h2>
+      <p>
+        JavaScript no tiene hilos como los de Java, así que cada uno es una <strong>función generadora</strong>: <code>yield dormir(100)</code> hace de <code>sleep()</code> y
+        <code>yield esperar()</code>, de <code>wait()</code>. Un planificador los va retomando, y entre dos <code>yield</code> nadie más se ejecuta, que es lo que garantiza <code>synchronized</code>.
+        El tiempo es virtual: por eso se puede pausar o ir a 4× sin que cambien las reglas.
+      </p>
+
+      <h2 id="creditos">Créditos</h2>
+      <p>El enunciado, la clase <code>Estadisticas</code> y las figuras de la estación son del examen del profesor y se publican con su permiso. La solución y la versión gráfica son mías.</p>
+    </article>
+  </div>
+</section>
+
+<nav class="container p-next" id="p-next" aria-label="Otros proyectos"></nav>
+
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <p><strong>Álex De Dios</strong> · © <span id="year">2026</span> · Hecho a mano con HTML, CSS y JS. · <a class="footer-legal" href="../terminos.html">Términos y privacidad</a></p>
+    <a href="../" class="to-top">volver al portfolio <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+  </div>
+</footer>
+
+<script src="../js/base.js"></script>
+<script src="../js/proyectos.js"></script>
+<script src="../js/doc.js"></script>
+<script src="../js/sims/estacion.js"></script>
+<script src="../js/terminal.js"></script>
+</body>
+</html>

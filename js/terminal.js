@@ -27,7 +27,8 @@
     juego: 'videojuego', naves: 'videojuego', nave: 'videojuego',
     sprites: 'animaciones', fire: 'fuego',
     consumidor: 'productor', servidor: 'puntuaciones', scores: 'puntuaciones',
-    suma: 'matrices', matriz: 'matrices'
+    suma: 'matrices', matriz: 'matrices',
+    recarga: 'estacion', coches: 'estacion', examen: 'estacion'
   };
   PROYECTOS.forEach((p) => { ALIAS[p.pagina.split('/').pop().replace('.html', '')] = p.id; });
   const cwd = enPortada ? '~' : actual ? '~/proyectos/' + actual : '~/' + ruta;
