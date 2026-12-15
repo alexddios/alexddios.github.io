@@ -166,6 +166,7 @@
 ├── scores.txt
 ├── Servidor/src/
 │   ├── server/   ScoreServer · ThreadScoreServer · ThreadScoreHandler
+│   │   └── comandos/  Comando · ComandoGet · ComandoScore · ComandoIgnorar · FabricaComandos
 │   ├── model/    HighScores · ScoreInfo
 │   └── util/     FicheroEntrada · FicheroSalida
 └── Cliente/src/
@@ -190,6 +191,34 @@
           <tr><td>cualquier otra cosa</td><td>La ignora.</td></tr>
         </tbody>
       </table></div>
+      <h3 id="comandos">Cada mensaje es un comando</h3>
+      <p>
+        El servidor no tiene un <code>if</code> con los mensajes: cada línea se convierte en un objeto que implementa <code>Comando</code>
+        (<strong>patrón Command</strong>), y la única clase que conoce el formato del protocolo es <code>FabricaComandos</code> (<strong>patrón Factory</strong>).
+        Los dos servidores, el secuencial y el multihilo, usan la misma fábrica:
+      </p>
+<pre data-lang="java" data-file="server/comandos/FabricaComandos.java">
+public static Comando crear(String linea, HighScores hs, PrintWriter out) {
+    if (linea.trim().toLowerCase().equals("get")) {
+        return new ComandoGet(hs, out);             // responde con el ranking
+    } else if ((linea.length() >= 6) &&
+            (linea.substring(0, 5).toLowerCase().equals("score"))) {
+        return new ComandoScore(hs, linea);         // añade la puntuación
+    } else
+        return new ComandoIgnorar();                // nunca null
+}
+</pre>
+<pre data-lang="java" data-file="server/ScoreServer.java · processClient()">
+if (line.trim().equals("bye"))
+    done = true;                                    // bye termina la conexión: es cosa del servidor
+else
+    FabricaComandos.crear(line, hs, out).ejecutar();
+</pre>
+      <ul>
+        <li>La fábrica <strong>nunca devuelve <code>null</code></strong>: lo desconocido es un <code>ComandoIgnorar</code>, así que el servidor ejecuta sin comprobar nada.</li>
+        <li>Cada comando recibe solo lo que necesita: <code>ComandoGet</code> el ranking y el canal de respuesta, <code>ComandoScore</code> el ranking y la línea.</li>
+        <li>Antes había un <code>doRequest</code> repetido en <code>ScoreServer</code> y <code>ThreadScoreHandler</code>. Añadir un mensaje ahora es una clase y una condición en la fábrica.</li>
+      </ul>
       <div class="diagram">
 <pre class="mermaid">
 sequenceDiagram

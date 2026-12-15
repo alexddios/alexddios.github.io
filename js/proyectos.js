@@ -109,6 +109,7 @@ window.PROYECTOS = [
       "Hilos",
       "MRUA",
       "Herencia",
+      "Command",
       "MVP"
     ],
     "pagina": "proyectos/videojuego.html",
@@ -177,11 +178,12 @@ window.PROYECTOS = [
     ],
     "color": "vio",
     "icono": "ti-arrows-shuffle",
-    "resumen": "Productores y consumidores sobre recursos compartidos con tres modos: wait/notifyAll, sleep y sin sincronizar, para ver las condiciones de carrera en directo.",
+    "resumen": "Productores y consumidores sobre recursos compartidos con tres modos (patrón Strategy): wait/notifyAll, sleep y sin sincronizar, para ver las condiciones de carrera en directo.",
     "etiquetas": [
       "Java SE",
       "wait/notifyAll",
       "volatile",
+      "Strategy",
       "Swing",
       "MVP"
     ],
@@ -205,6 +207,8 @@ window.PROYECTOS = [
       "Java SE",
       "Sockets TCP",
       "Hilos",
+      "Command",
+      "Factory",
       "Swing",
       "MVP"
     ],

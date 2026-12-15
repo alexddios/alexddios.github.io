@@ -28,12 +28,71 @@
   // El hueco donde otro hilo puede colarse cuando no hay cerrojo
   const cambioDeContexto = (hilo) => sleep(Math.random() < 0.5 ? 0 : azar(1, 3), hilo);
 
-  /* ─── Resource ─── */
+  /* ─── Estrategias de sincronización (patrón Strategy, model/recurso/) ─── */
+  // Usan el cerrojo del recurso (r.wait, r.notifyAll), no uno propio.
+  const EsperaWait = {
+    // synchronized (r) + while (...) r.wait() + r.notifyAll()
+    async producir(r, h) {
+      while (!r.hayHueco()) await r.wait(h);
+      r.anadir();
+      r.notifyAll();
+    },
+    async consumir(r, h) {
+      while (!r.hayStock()) await r.wait(h);
+      r.quitar();
+      r.notifyAll();
+    },
+  };
+  const EsperaSleep = {
+    // Comprobar y modificar juntos (bloque synchronized); dormir fuera del bloque
+    async producir(r, h) {
+      for (;;) {
+        if (r.hayHueco()) { r.anadir(); return; }
+        await sleep(50, h);
+      }
+    },
+    async consumir(r, h) {
+      for (;;) {
+        if (r.hayStock()) { r.quitar(); return; }
+        await sleep(50, h);
+      }
+    },
+  };
+  const SinSync = {
+    // Sin cerrojo: leer, calcular y escribir por separado
+    async producir(r, h) {
+      while (!r.hayHueco()) await sleep(50, h);
+      await cambioDeContexto(h);
+      let leido = r.leerStock();   // 1. leer
+      await cambioDeContexto(h);
+      leido = leido + 1;           // 2. calcular
+      r.escribirStock(leido);      // 3. escribir
+      r.contarProduccion();        // el contador sí va protegido
+    },
+    async consumir(r, h) {
+      while (!r.hayStock()) await sleep(50, h);
+      await cambioDeContexto(h);
+      let leido = r.leerStock();
+      await cambioDeContexto(h);
+      leido = leido - 1;
+      r.escribirStock(leido);
+      r.contarConsumicion();
+    },
+  };
+  // Model.crearEstrategia(): una sola instancia para todos los recursos
+  function crearEstrategia(cfg) {
+    if (!cfg.sincronizado) return SinSync;
+    if (cfg.modoEspera === 'SLEEP') return EsperaSleep;
+    return EsperaWait;
+  }
+
+  /* ─── Resource (model/recurso/) ─── */
   class Resource {
-    constructor(nombre, cfg) {
+    constructor(nombre, cfg, estrategia) {
       this.nombre = nombre;
       this.minimo = cfg.stockMin; this.maximo = cfg.stockMax;
-      this.controlStock = cfg.controlStock; this.modoEspera = cfg.modoEspera; this.sincronizado = cfg.sincronizado;
+      this.controlStock = cfg.controlStock;
+      this.estrategia = estrategia;        // cómo se produce y se consume
       this.stock = cfg.stockMin;           // empieza en el mínimo
       this.producidos = 0; this.consumidos = 0;
       this.cola = [];                      // hilos bloqueados en wait()
@@ -53,60 +112,19 @@
       cola.forEach((e) => { e.hilo.despertar = null; e.ok(); });
     }
 
-    async producir(h) {
-      if (!this.sincronizado) return this.producirSinSync(h);
-      if (this.modoEspera === 'SLEEP') return this.producirSleep(h);
-      return this.producirWait(h);
-    }
-    async consumir(h) {
-      if (!this.sincronizado) return this.consumirSinSync(h);
-      if (this.modoEspera === 'SLEEP') return this.consumirSleep(h);
-      return this.consumirWait(h);
-    }
+    // El recurso no sabe qué modo le ha tocado: lo delega en la estrategia
+    producir(h) { return this.estrategia.producir(this, h); }
+    consumir(h) { return this.estrategia.consumir(this, h); }
 
-    // synchronized + while (...) wait() + notifyAll()
-    async producirWait(h) {
-      while (this.controlStock && this.stock >= this.maximo) await this.wait(h);
-      this.stock++; this.producidos++;
-      this.notifyAll();
-    }
-    async consumirWait(h) {
-      while (this.controlStock && this.stock <= this.minimo) await this.wait(h);
-      this.stock--; this.consumidos++;
-      this.notifyAll();
-    }
-    // Comprobar y modificar juntos (bloque synchronized); dormir fuera del bloque
-    async producirSleep(h) {
-      for (;;) {
-        if (!this.controlStock || this.stock < this.maximo) { this.stock++; this.producidos++; return; }
-        await sleep(50, h);
-      }
-    }
-    async consumirSleep(h) {
-      for (;;) {
-        if (!this.controlStock || this.stock > this.minimo) { this.stock--; this.consumidos++; return; }
-        await sleep(50, h);
-      }
-    }
-    // Sin cerrojo: leer, calcular y escribir por separado
-    async producirSinSync(h) {
-      while (this.controlStock && this.stock >= this.maximo) await sleep(50, h);
-      await cambioDeContexto(h);
-      let leido = this.stock;      // 1. leer
-      await cambioDeContexto(h);
-      leido = leido + 1;           // 2. calcular
-      this.stock = leido;          // 3. escribir
-      this.producidos++;           // el contador sí va protegido
-    }
-    async consumirSinSync(h) {
-      while (this.controlStock && this.stock <= this.minimo) await sleep(50, h);
-      await cambioDeContexto(h);
-      let leido = this.stock;
-      await cambioDeContexto(h);
-      leido = leido - 1;
-      this.stock = leido;
-      this.consumidos++;
-    }
+    // Para las estrategias
+    hayHueco() { return !this.controlStock || this.stock < this.maximo; }
+    hayStock() { return !this.controlStock || this.stock > this.minimo; }
+    anadir() { this.stock++; this.producidos++; }
+    quitar() { this.stock--; this.consumidos++; }
+    leerStock() { return this.stock; }
+    escribirStock(v) { this.stock = v; }
+    contarProduccion() { this.producidos++; }
+    contarConsumicion() { this.consumidos++; }
 
     getStockEsperado() { return this.minimo + this.producidos - this.consumidos; }
     hayDescuadre() { return this.stock !== this.getStockEsperado(); }
@@ -150,7 +168,8 @@
   function iniciar(cfg) {
     estado = 'EN_MARCHA';
     recursos = []; productores = []; consumidores = [];
-    for (let i = 0; i < cfg.numRecursos; i++) recursos.push(new Resource(`R${i + 1}`, cfg));
+    const estrategia = crearEstrategia(cfg);
+    for (let i = 0; i < cfg.numRecursos; i++) recursos.push(new Resource(`R${i + 1}`, cfg, estrategia));
     for (let i = 0; i < cfg.numProductores; i++) {
       const objetivo = cfg.producirIlimitado ? Infinity : azar(cfg.producirMin, cfg.producirMax);
       const mios = cfg.productoresFijos ? [recursos[i % cfg.numRecursos]] : recursos;

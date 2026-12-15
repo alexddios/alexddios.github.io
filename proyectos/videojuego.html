@@ -217,8 +217,8 @@
       <p>La idea que sigue todo el proyecto: <strong>el modelo solo maneja números; las imágenes solo existen en la vista.</strong></p>
       <div class="mvp">
         <div class="mvp-box"><h3 data-toc="no">Modelo</h3><p>Posiciones, velocidades, ángulos y tamaños. De cada objeto solo guarda el <em>id</em> de su imagen.</p></div>
-        <div class="mvp-box"><h3 data-toc="no">Presentador</h3><p>Crea la nave y los meteoritos, traduce las teclas en órdenes y pasa a la vista un <code>DinamicObjectDTO</code> por objeto.</p></div>
-        <div class="mvp-box"><h3 data-toc="no">Vista</h3><p>Carga las imágenes del <code>Catalogo</code>, escucha el teclado y repinta el lienzo con doble buffer.</p></div>
+        <div class="mvp-box"><h3 data-toc="no">Presentador</h3><p>Crea la nave y los meteoritos, decide qué comando ejecuta cada tecla y pasa a la vista un <code>DinamicObjectDTO</code> por objeto.</p></div>
+        <div class="mvp-box"><h3 data-toc="no">Vista</h3><p>Carga las imágenes del <code>Catalogo</code>, ejecuta el comando de cada tecla y repinta el lienzo con doble buffer.</p></div>
       </div>
 
       <pre class="ascii">Videojuego/src/
@@ -236,9 +236,13 @@
 ├── presenter/
 │   ├── Presenter.java        conecta todo y calcula los disparos
 │   ├── Constantes.java       valores de la nave y del torpedo
+│   ├── comandos/             patrón Command: una clase por acción del jugador
+│   │   ├── Comando.java      interfaz con ejecutar()
+│   │   ├── EncenderMotor, ApagarMotor, Disparar, GirarIzquierda, SoltarIzquierda…
+│   │   └── EstadoGiro.java   qué flechas están pulsadas
 │   └── DinamicObjectDTO      lo que viaja a la vista: imagen, x, y, ángulo y tamaño
 └── view/
-    ├── View.java             ventana, hilo de repintado y teclado
+    ├── View.java             ventana, hilo de repintado y teclado (busca y ejecuta comandos)
     ├── ViewPanel.java        Canvas con doble buffer
     ├── SpriteSheet.java      carga y recorta las imágenes
     └── Sprite.java           record: imagen + dónde pintarla</pre>
@@ -402,20 +406,50 @@ public void disparar() {
 }
 </pre>
 
-      <h2 id="teclado">El teclado</h2>
+      <h2 id="teclado">El teclado: patrón Command</h2>
       <p>
-        La <code>View</code> implementa <code>KeyListener</code>. Al pulsar una flecha de giro se apunta que está pulsada; al soltarla se mira la contraria:
-        si sigue pulsada se gira hacia ella, y si no, se deja de girar. Así, pasar de izquierda a derecha sin soltar no deja la nave quieta.
+        La <code>View</code> implementa <code>KeyListener</code>, pero <strong>no sabe qué hace cada tecla</strong>. Cada acción del jugador es una clase que implementa
+        <code>Comando</code> (un solo método, <code>ejecutar()</code>), y la vista tiene dos mapas código de tecla → comando, uno para pulsar y otro para soltar.
+        Los mapas los monta el <code>Presenter</code> al arrancar y se los pasa con <code>setComandos()</code>:
       </p>
+<pre data-lang="java" data-file="presenter/Presenter.java · start()">
+EstadoGiro estadoGiro = new EstadoGiro();   // lo comparten los cuatro comandos de giro
+Comando girarIzquierda = new GirarIzquierda(this, estadoGiro);
+Comando soltarIzquierda = new SoltarIzquierda(this, estadoGiro);
+// … lo mismo para la derecha, el motor y el disparo
+
+Map&lt;Integer, Comando&gt; pulsar = new HashMap&lt;&gt;();
+Map&lt;Integer, Comando&gt; soltar = new HashMap&lt;&gt;();
+pulsar.put(KeyEvent.VK_A, girarIzquierda);
+pulsar.put(KeyEvent.VK_LEFT, girarIzquierda);   // dos teclas, el mismo comando
+soltar.put(KeyEvent.VK_A, soltarIzquierda);
+soltar.put(KeyEvent.VK_LEFT, soltarIzquierda);
+// …
+view.setComandos(pulsar, soltar);
+</pre>
+<pre data-lang="java" data-file="view/View.java">
+@Override
+public void keyPressed(KeyEvent e) {
+    Comando comando = pulsar.get(e.getKeyCode());
+    if (comando != null) {      // una tecla sin comando no hace nada
+        comando.ejecutar();
+    }
+}
+</pre>
       <div class="table-wrap"><table>
         <thead><tr><th>Tecla</th><th>Al pulsar</th><th>Al soltar</th></tr></thead>
         <tbody>
-          <tr><td><code>←</code> / <code>A</code></td><td><code>girarIzquierda()</code> → giro −180 °/s</td><td>gira a la derecha si está pulsada; si no, giro 0</td></tr>
-          <tr><td><code>→</code> / <code>D</code></td><td><code>girarDerecha()</code> → giro +180 °/s</td><td>gira a la izquierda si está pulsada; si no, giro 0</td></tr>
-          <tr><td><code>↑</code> / <code>W</code></td><td><code>encenderMotor()</code> → empuje 200 px/s²</td><td><code>apagarMotor()</code>: la velocidad se mantiene</td></tr>
-          <tr><td><code>Espacio</code></td><td><code>disparar()</code></td><td>—</td></tr>
+          <tr><td><code>←</code> / <code>A</code></td><td><code>GirarIzquierda</code> → giro −180 °/s</td><td><code>SoltarIzquierda</code>: gira a la derecha si está pulsada; si no, giro 0</td></tr>
+          <tr><td><code>→</code> / <code>D</code></td><td><code>GirarDerecha</code> → giro +180 °/s</td><td><code>SoltarDerecha</code>: gira a la izquierda si está pulsada; si no, giro 0</td></tr>
+          <tr><td><code>↑</code> / <code>W</code></td><td><code>EncenderMotor</code> → empuje 200 px/s²</td><td><code>ApagarMotor</code>: la velocidad se mantiene</td></tr>
+          <tr><td><code>Espacio</code></td><td><code>Disparar</code></td><td>—</td></tr>
         </tbody>
       </table></div>
+      <p>
+        <code>EstadoGiro</code> recuerda qué flechas están pulsadas: al soltar una se mira la contraria, así que pasar de izquierda a derecha sin soltar no deja la nave quieta.
+        Con los comandos, cambiar una tecla o añadir una acción es tocar los mapas del <code>Presenter</code>, no la vista; y cada acción tiene su clase con su nombre en vez de un
+        <code>switch</code> con lógica en cada <code>case</code>.
+      </p>
 
       <h2 id="pintado">El pintado</h2>
       <p>

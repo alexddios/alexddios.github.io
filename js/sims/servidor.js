@@ -115,19 +115,22 @@
       if (line === null) return;
       consolaSrv(`Client msg: ${line}`, 'l-in', con);
       if (line.trim() === 'bye') return;
-      doRequest(line, con);
+      crearComando(line, con).ejecutar();
     }
   }
-  function doRequest(line, con) {
-    if (line.trim().toLowerCase() === 'get') {
-      consolaSrv("Processing 'get'", '', con);
-      con.servidorEnvia(toString());
-    } else if (line.length >= 6 && line.substring(0, 5).toLowerCase() === 'score') {
+  /* Patrones Command y Factory (server/comandos/): cada línea es un comando; la fábrica nunca devuelve null */
+  const ComandoGet = (con) => ({ ejecutar() { consolaSrv("Processing 'get'", '', con); con.servidorEnvia(toString()); } });
+  const ComandoScore = (linea, con) => ({
+    ejecutar() {
       consolaSrv("Processing 'score'", '', con);
-      addScoreTexto(line.substring(5));      // de "score ana & 50 &" queda " ana & 50 &"
-    } else {
-      consolaSrv('Ignoring input line', 'l-dim', con);
-    }
+      addScoreTexto(linea.substring(5));      // de "score ana & 50 &" queda " ana & 50 &"
+    },
+  });
+  const ComandoIgnorar = (con) => ({ ejecutar() { consolaSrv('Ignoring input line', 'l-dim', con); } });
+  function crearComando(linea, con) {         // FabricaComandos.crear()
+    if (linea.trim().toLowerCase() === 'get') return ComandoGet(con);
+    if (linea.length >= 6 && linea.substring(0, 5).toLowerCase() === 'score') return ComandoScore(linea, con);
+    return ComandoIgnorar(con);
   }
   async function atender(con, gen) {
     srv.atendiendo.add(con);

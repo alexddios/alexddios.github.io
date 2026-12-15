@@ -216,62 +216,77 @@
         <p>Los contadores <code>producidos</code> y <code>consumidos</code> se modifican <strong>siempre con el cerrojo</strong>, incluso sin sincronización. Si no, también perderían unidades y el "esperado" no serviría para comparar.</p>
       </div>
 
-      <h2 id="modos">Los tres modos de Resource</h2>
+      <h2 id="modos">Los tres modos: patrón Strategy</h2>
+      <p>
+        <code>Resource</code> no decide cómo se produce y se consume: lo delega en una <code>EstrategiaSincronizacion</code> que recibe al crearse.
+        Cada modo es una clase, y <code>Model</code> elige cuál según la configuración. La misma instancia se comparte entre todos los recursos,
+        porque las estrategias no guardan estado.
+      </p>
       <div class="table-wrap"><table>
-        <thead><tr><th>Sincronizado</th><th>Modo</th><th>Qué ocurre</th></tr></thead>
+        <thead><tr><th>Sincronizado</th><th>Modo</th><th>Estrategia</th><th>Qué ocurre</th></tr></thead>
         <tbody>
-          <tr><td>Sí</td><td><code>WAIT_NOTIFY</code></td><td><strong>Correcto.</strong> Los hilos que no pueden actuar se bloquean con <code>wait()</code> sin gastar CPU.</td></tr>
-          <tr><td>Sí</td><td><code>SLEEP</code></td><td><strong>Correcto.</strong> Los hilos comprueban cada 50 ms, durmiendo sin el cerrojo.</td></tr>
-          <tr><td>No</td><td>siempre sleep</td><td>Aparecen <strong>condiciones de carrera</strong>. Sin cerrojo no se puede usar <code>wait()</code>.</td></tr>
+          <tr><td>Sí</td><td><code>WAIT_NOTIFY</code></td><td><code>EsperaWait</code></td><td><strong>Correcto.</strong> Los hilos que no pueden actuar se bloquean con <code>wait()</code> sin gastar CPU.</td></tr>
+          <tr><td>Sí</td><td><code>SLEEP</code></td><td><code>EsperaSleep</code></td><td><strong>Correcto.</strong> Los hilos comprueban cada 50 ms, durmiendo sin el cerrojo.</td></tr>
+          <tr><td>No</td><td>siempre sleep</td><td><code>SinSync</code></td><td>Aparecen <strong>condiciones de carrera</strong>. Sin cerrojo no se puede usar <code>wait()</code>.</td></tr>
         </tbody>
       </table></div>
-<pre data-lang="java" data-file="model/Resource.java">
-public void producir() throws InterruptedException {
-    if (!sincronizado) {
-        producirSinSync();
-    } else if (modoEspera == WaitMode.SLEEP) {
-        producirSleep();
+<pre data-lang="java" data-file="model/Model.java">
+private EstrategiaSincronizacion crearEstrategia(Config config) {
+    if (!config.sincronizado()) {
+        return new SinSync();
+    } else if (config.modoEspera() == WaitMode.SLEEP) {
+        return new EsperaSleep();
     } else {
-        producirWait();
+        return new EsperaWait();
     }
 }
-
-private synchronized void producirWait() throws InterruptedException {
-    while (controlStock && stock >= maximo) {
-        wait();                     // suelta el cerrojo y se duerme
-    }
-    stock++;
-    producidos++;
-    notifyAll();                    // despierta a todos para que vuelvan a comprobar
+</pre>
+<pre data-lang="java" data-file="model/recurso/Resource.java">
+public void producir() throws InterruptedException {
+    estrategia.producir(this);      // el recurso no sabe qué modo le ha tocado
 }
-
-private void producirSleep() throws InterruptedException {
+</pre>
+<pre data-lang="java" data-file="model/recurso/EsperaWait.java">
+public void producir(Resource r) throws InterruptedException {
+    synchronized (r) {              // el candado es el del recurso, no el de la estrategia
+        while (!r.hayHueco()) {
+            r.wait();               // suelta el cerrojo y se duerme
+        }
+        r.anadir();
+        r.notifyAll();              // despierta a todos para que vuelvan a comprobar
+    }
+}
+</pre>
+<pre data-lang="java" data-file="model/recurso/EsperaSleep.java">
+public void producir(Resource r) throws InterruptedException {
     while (true) {
-        synchronized (this) {
-            if (!controlStock || stock < maximo) {
-                stock++;
-                producidos++;
+        synchronized (r) {
+            if (r.hayHueco()) {
+                r.anadir();
                 return;
             }
         }
         Thread.sleep(50);           // fuera del bloque: no duerme con el cerrojo
     }
 }
-
-private void producirSinSync() throws InterruptedException {
-    while (controlStock && stock >= maximo) {
+</pre>
+<pre data-lang="java" data-file="model/recurso/SinSync.java">
+public void producir(Resource r) throws InterruptedException {
+    while (!r.hayHueco()) {
         Thread.sleep(50);
     }
-    int leido = stock;              // 1. leer
+    int leido = r.leerStock();      // 1. leer
     leido = leido + 1;              // 2. calcular
-    stock = leido;                  // 3. escribir
-    contarProduccion();             // el contador SÍ protegido
+    r.escribirStock(leido);         // 3. escribir
+    r.contarProduccion();           // el contador SÍ protegido
 }
 </pre>
       <ul>
-        <li><code>producir()</code> <strong>no</strong> es <code>synchronized</code>: si lo fuera, en modo sleep el hilo dormiría con el cerrojo y nadie podría consumir. Es como dormirse dentro del baño con la puerta cerrada.</li>
+        <li>Las estrategias usan el cerrojo <strong>del recurso</strong> (<code>synchronized (r)</code>, <code>r.wait()</code>): si usaran el suyo, dos recursos con la misma estrategia se bloquearían entre sí.</li>
+        <li><code>Resource.producir()</code> <strong>no</strong> es <code>synchronized</code>: si lo fuera, en modo sleep el hilo dormiría con el cerrojo y nadie podría consumir. Es como dormirse dentro del baño con la puerta cerrada.</li>
         <li><code>wait()</code> va dentro de un <strong><code>while</code></strong>, no de un <code>if</code>: al despertar, otro hilo puede haberse adelantado y la condición puede seguir sin cumplirse.</li>
-        <li><code>consumir()</code> tiene las mismas tres versiones, restando y comprobando el mínimo.</li>
+        <li><code>hayHueco()</code>, <code>anadir()</code>, <code>leerStock()</code>… no son <code>public</code>: solo los ven las estrategias, que están en el mismo paquete <code>model.recurso</code>.</li>
+        <li><code>consumir()</code> es igual en las tres, restando y comprobando el mínimo. Añadir otro modo es una clase nueva y una línea en <code>crearEstrategia()</code>, sin tocar <code>Resource</code>.</li>
       </ul>
 
       <h2 id="hilos">Los hilos</h2>
@@ -286,7 +301,7 @@ private void producirSinSync() throws InterruptedException {
           <tr><td><code>Watcher</code></td><td>Hace <code>join()</code> de todos. Cuando terminan, pone FINALIZADO (si nadie ha pulsado Detener).</td></tr>
         </tbody>
       </table></div>
-<pre data-lang="java" data-file="model/Producer.java · run()">
+<pre data-lang="java" data-file="model/hilos/Producer.java · run()">
 @Override
 public void run() {
     try {
@@ -361,10 +376,18 @@ flowchart LR
       P[Presenter]
     end
     subgraph model
-      M[Model] --- R[Resource]
-      M --- PR[Producer]
-      M --- CO[Consumer]
-      M -.-> W[Watcher]
+      M[Model] -.-> W[Watcher]
+      subgraph hilos
+        PR[Producer]
+        CO[Consumer]
+      end
+      subgraph recurso
+        R[Resource] --> E[EstrategiaSincronizacion]
+        E -.- EW[EsperaWait · EsperaSleep · SinSync]
+      end
+      M --- R
+      M --- PR
+      M --- CO
     end
     subgraph config
       C[Config · ResourceInfo · HiloInfo · Estado · EstadoHilo · WaitMode]
