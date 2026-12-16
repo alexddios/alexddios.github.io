@@ -80,6 +80,7 @@
     <div class="p-fact"><dt>arquitectura</dt><dd>MVP con interfaces</dd></div>
     <div class="p-fact"><dt>sincronización</dt><dd>synchronized · wait/notifyAll</dd></div>
     <div class="p-fact"><dt>hilos</dt><dd>N productores + M consumidores</dd></div>
+    <div class="p-fact"><dt>patrones</dt><dd>Strategy · Template Method · State</dd></div>
   </dl>
 </section>
 
@@ -93,6 +94,7 @@
     <div>
       <dl class="pc-top">
         <div><dt>estado</dt><dd class="estado-chip" id="pc-estado" data-estado="PARADO">Parado</dd></div>
+        <div><dt>tiempo</dt><dd id="pc-tiempo">00:00</dd></div>
         <div><dt>stock total</dt><dd id="pc-stock">0</dd></div>
         <div><dt>producido</dt><dd id="pc-prod">0</dd></div>
         <div><dt>consumido</dt><dd id="pc-cons">0</dd></div>
@@ -108,6 +110,9 @@
         <span class="legend" style="margin:0"><span><i class="sw" style="background:var(--acc)"></i> trabajando</span><span><i class="sw" style="background:var(--amb)"></i> esperando</span><span><i class="sw" style="background:var(--vio)"></i> pausa</span></span>
       </div>
       <div class="pc-hilos" id="pc-hilos"></div>
+
+      <div class="pc-sub"><span>Bitácora</span></div>
+      <div class="log" id="pc-bitacora" style="max-height:120px" aria-live="polite"></div>
 
       <div class="pc-sub"><span>Consola</span></div>
       <div class="log" id="pc-log" style="max-height:150px"></div>
@@ -296,14 +301,19 @@ public void producir(Resource r) throws InterruptedException {
           <tr><td><code>main</code></td><td>Crea modelo, vista y presenter, los conecta y arranca la vista. Después termina.</td></tr>
           <tr><td>EDT (Swing)</td><td>Pinta la ventana, atiende los botones y ejecuta las <code>PaintTask</code>.</td></tr>
           <tr><td>Refresco de la vista</td><td>Cada 100 ms pide los datos al presenter y encarga el pintado al EDT con <code>invokeLater</code>.</td></tr>
-          <tr><td><code>Producer</code> × N</td><td>Fabrica (duerme un tiempo aleatorio) y deja una unidad en uno de sus recursos, hasta su objetivo.</td></tr>
+          <tr><td><code>Producer</code> × N</td><td>Fabrica (duerme un tiempo aleatorio) y deja una unidad en uno de sus recursos, hasta su objetivo. El bucle es el de <code>Trabajador</code>.</td></tr>
           <tr><td><code>Consumer</code> × M</td><td>Igual, pero retira unidades.</td></tr>
           <tr><td><code>Watcher</code></td><td>Hace <code>join()</code> de todos. Cuando terminan, pone FINALIZADO (si nadie ha pulsado Detener).</td></tr>
         </tbody>
       </table></div>
-<pre data-lang="java" data-file="model/hilos/Producer.java · run()">
+      <h3 id="trabajador">Un solo bucle: patrón Template Method</h3>
+      <p>
+        Productores y consumidores hacen lo mismo salvo una línea. El bucle está una sola vez en la clase abstracta <code>Trabajador</code>; su <code>run()</code> es
+        <code>final</code> y llama a <code>actuar()</code>, el único paso que cambia:
+      </p>
+<pre data-lang="java" data-file="model/hilos/Trabajador.java">
 @Override
-public void run() {
+public final void run() {                        // final: ninguna hija cambia el orden de los pasos
     try {
         while (contador < objetivo) {
             while (pausado) {
@@ -315,12 +325,23 @@ public void run() {
             this.estadoHilo = EstadoHilo.ESPERANDO;
 
             Resource elegido = resources.get(random.nextInt(resources.size()));
-            elegido.producir();
+            actuar(elegido);                     // el paso que cambia
             this.contador++;
         }
         this.estadoHilo = EstadoHilo.ACABADO;
+        bitacora.registrar(TipoSuceso.OK, String.format("%s ha acabado", getNombre()));
     } catch (InterruptedException e) {
         this.estadoHilo = EstadoHilo.ACABADO;      // Detener hace interrupt(): no es un error
+    }
+}
+
+protected abstract void actuar(Resource r) throws InterruptedException;
+</pre>
+<pre data-lang="java" data-file="model/hilos/Producer.java">
+public class Producer extends Trabajador {
+    @Override
+    protected void actuar(Resource r) throws InterruptedException {
+        r.producir();                            // Consumer: r.consumir()
     }
 }
 </pre>
@@ -330,7 +351,7 @@ public void run() {
         así que <code>Producer</code> no necesita saber cuál de los dos es.
       </p>
 
-      <h2 id="estados">Estados</h2>
+      <h2 id="estados">Estados: patrón State</h2>
       <div class="diagram">
 <pre class="mermaid">
 stateDiagram-v2
@@ -342,13 +363,50 @@ stateDiagram-v2
     EN_MARCHA --> DETENIDO: Detener
     EN_PAUSA --> DETENIDO: Detener
     EN_MARCHA --> FINALIZADO: Watcher
+    DETENIDO --> EN_MARCHA: Iniciar
+    FINALIZADO --> EN_MARCHA: Iniciar
 </pre>
       </div>
-      <p>Cada hilo tiene además su propio estado: <strong>TRABAJANDO</strong> (en el <code>sleep</code> que simula fabricar), <strong>ESPERANDO</strong> (dentro de <code>producir()</code> o <code>consumir()</code>), <strong>PAUSA</strong> y <strong>ACABADO</strong>.</p>
+      <p>
+        Cada estado es un objeto que implementa <code>EstadoSimulacion</code>. <code>Model</code> guarda el actual y le pasa cada orden sin mirar nada;
+        el estado decide si se hace y cuál es el siguiente. Las órdenes que no tocan son métodos vacíos:
+      </p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Estado</th><th>Iniciar</th><th>Pausar</th><th>Detener</th></tr></thead>
+        <tbody>
+          <tr><td><code>Reposo</code> (PARADO, DETENIDO, FINALIZADO)</td><td>arranca</td><td>—</td><td>—</td></tr>
+          <tr><td><code>EnMarcha</code></td><td>—</td><td>congela</td><td>para</td></tr>
+          <tr><td><code>EnPausa</code></td><td>reanuda</td><td>—</td><td>para</td></tr>
+        </tbody>
+      </table></div>
+<pre data-lang="java" data-file="model/Model.java">
+@Override
+public void iniciar(Config config) {
+    estado.iniciar(this, config);                // Reposo arranca, EnPausa reanuda, EnMarcha no hace nada
+}
+
+@Override
+public void pausar() {
+    estado.pausar(this);
+}
+</pre>
+<pre data-lang="java" data-file="model/estados/EnPausa.java">
+public class EnPausa implements EstadoSimulacion {
+    public void iniciar(Model model, Config config) { model.continuar(); }
+    public void pausar(Model model) { }          // ya está en pausa
+    public void detener(Model model) { model.parar(); }
+    public Estado getTipo() { return Estado.EN_PAUSA; }
+}
+</pre>
+      <ul>
+        <li>Antes el <code>Presenter</code> preguntaba el estado (<code>if (EN_PAUSA) reanudar(); else if (!EN_MARCHA) iniciar();</code>). Ahora solo manda, y <code>IModel</code> ya no tiene <code>reanudar()</code>.</li>
+        <li>PARADO, DETENIDO y FINALIZADO se comportan igual, así que son la misma clase <code>Reposo</code>, que guarda cuál es para que la vista lo muestre.</li>
+        <li>Cada hilo tiene además su propio estado: <strong>TRABAJANDO</strong> (en el <code>sleep</code> que simula fabricar), <strong>ESPERANDO</strong> (dentro de <code>producir()</code> o <code>consumir()</code>), <strong>PAUSA</strong> y <strong>ACABADO</strong>.</li>
+      </ul>
 
       <h3 id="detener">Detener: interrupt() y join()</h3>
-<pre data-lang="java" data-file="model/Model.java · detener()">
-estado = Estado.DETENIDO;                        // antes de interrumpir: el Watcher lo respeta
+<pre data-lang="java" data-file="model/Model.java · parar()">
+estado = new Reposo(Estado.DETENIDO);            // antes de interrumpir: el Watcher lo respeta
 for (Thread hilo : hilos) hilo.interrupt();      // primero se avisa a todos...
 for (Thread hilo : hilos) {                      // ...y después se espera a cada uno
     try { hilo.join(); }
@@ -362,6 +420,26 @@ for (Thread hilo : hilos) {                      // ...y después se espera a ca
         <li>Todos los hilos son <strong>daemon</strong> (<code>setDaemon(true)</code> antes de <code>start()</code>): al cerrar la ventana no queda nada trabajando por detrás.</li>
       </ul>
 
+      <h2 id="bitacora">Bitácora y cronómetro</h2>
+      <p>
+        La simulación apunta lo que pasa, cada suceso con su instante: <span class="bdg bdg-info">INFO</span> al iniciar, pausar y reanudar,
+        <span class="bdg bdg-ok">OK</span> cuando un hilo acaba su objetivo o la simulación finaliza, <span class="bdg bdg-warn">AVISO</span> al detener y
+        <span class="bdg bdg-err">ERROR</span> con el primer descuadre de cada recurso. El cronómetro se para durante la pausa.
+      </p>
+<pre data-lang="java" data-file="model/Bitacora.java">
+public synchronized void registrar(TipoSuceso tipo, String texto) {
+    sucesos.add(new Suceso(reloj.getTiempoMs(), tipo, texto));
+}
+public synchronized List&lt;Suceso&gt; getSucesos() {
+    return new ArrayList&lt;&gt;(sucesos);             // una copia: la vista no toca la lista real
+}
+</pre>
+      <ul>
+        <li>Escriben muchos hilos a la vez (los trabajadores, los recursos y el EDT), por eso los métodos son <code>synchronized</code>.</li>
+        <li><code>Reloj</code> es una interfaz con <code>getTiempoMs()</code> que implementa <code>Model</code>: la bitácora solo necesita la hora, no todo el modelo.</li>
+        <li>El tiempo va por tramos: <code>acumuladoMs</code> suma los cerrados y <code>inicioTramo</code> marca el actual. Pausar, detener o finalizar cierran el tramo; iniciar o reanudar abren otro.</li>
+      </ul>
+
       <h2 id="mvp">Arquitectura MVP</h2>
       <p>La vista y el modelo nunca se hablan: todo pasa por el presenter. Lo que viaja entre ellos son <code>records</code> del paquete <code>config</code>, que ninguna de las dos capas posee.</p>
       <div class="diagram">
@@ -370,6 +448,7 @@ flowchart LR
     subgraph view
       V[View] --- CP[ControlPanel]
       V --- DP[DetailPanel]
+      DP --- PB[PanelBitacora]
       V -.-> PT[PaintTask]
     end
     subgraph presenter
@@ -377,20 +456,25 @@ flowchart LR
     end
     subgraph model
       M[Model] -.-> W[Watcher]
+      M --- B[Bitacora]
+      subgraph estados
+        ES[EstadoSimulacion] -.- ESC[Reposo · EnMarcha · EnPausa]
+      end
       subgraph hilos
-        PR[Producer]
-        CO[Consumer]
+        T[Trabajador] -.- PR[Producer]
+        T -.- CO[Consumer]
       end
       subgraph recurso
         R[Resource] --> E[EstrategiaSincronizacion]
         E -.- EW[EsperaWait · EsperaSleep · SinSync]
       end
       M --- R
+      M --- ES
       M --- PR
       M --- CO
     end
     subgraph config
-      C[Config · ResourceInfo · HiloInfo · Estado · EstadoHilo · WaitMode]
+      C[Config · ResourceInfo · HiloInfo · Suceso · Estado · EstadoHilo · WaitMode · TipoSuceso]
     end
     V -- IPresenter --> P
     P -- IView --> V
@@ -414,10 +498,12 @@ flowchart LR
           <tr><td>4</td><td>Sin control de stock, más consumidores</td><td>Stock negativo: FUERA DE LÍMITES</td></tr>
           <tr><td>5</td><td>Sin sincronización, tiempos a 0, 5 y 5</td><td>DESCUADRE entre stock real y esperado</td></tr>
           <tr><td>6</td><td>Unidades que cuadren (10–10 en los dos)</td><td>Todos terminan: FINALIZADO</td></tr>
-          <tr><td>7</td><td>Pausar y luego Iniciar</td><td>Los contadores se congelan y después siguen</td></tr>
+          <tr><td>7</td><td>Pausar y luego Iniciar</td><td>Los contadores y el cronómetro se congelan y después siguen</td></tr>
           <tr><td>8</td><td>Detener</td><td>Todos los hilos terminan: DETENIDO</td></tr>
           <tr><td>9</td><td>3 productores fijos, 3 recursos</td><td>Cada recurso recibe solo lo de su productor</td></tr>
           <tr><td>10</td><td>Un máximo menor que el mínimo</td><td>Mensaje de error y no se inicia nada</td></tr>
+          <tr><td>11</td><td>Pausar o Detener sin iniciar; Pausar dos veces</td><td>No pasa nada: el estado ignora la orden</td></tr>
+          <tr><td>12</td><td>Prueba 5 mirando la bitácora</td><td><code>Descuadre en R1</code>, una sola vez</td></tr>
         </tbody>
       </table></div>
       <div class="callout">
@@ -431,6 +517,7 @@ flowchart LR
         <code>wait()</code> es una cola de espera del recurso que <code>notifyAll()</code> vacía, e <code>interrupt()</code> rompe la promesa en la que esté esperando.
         Lo que en Java va dentro de <code>synchronized</code> aquí va sin ningún <code>await</code> por medio, así que nadie se puede colar.
         En el modo sin sincronizar se mete un pequeño "cambio de contexto" entre leer y escribir el stock: ahí es donde otro hilo pisa el valor.
+        El código sigue la misma estructura que el Java: estrategias, <code>Trabajador</code> con <code>Producer</code> y <code>Consumer</code>, los tres estados y la bitácora.
       </p>
     </article>
   </div>

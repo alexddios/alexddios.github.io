@@ -97,6 +97,7 @@
       this.producidos = 0; this.consumidos = 0;
       this.cola = [];                      // hilos bloqueados en wait()
       this.historia = [];
+      this.descuadreAvisado = false;
     }
     // wait(): se bloquea hasta notifyAll() (o hasta que lo interrumpen)
     wait(hilo) {
@@ -113,8 +114,15 @@
     }
 
     // El recurso no sabe qué modo le ha tocado: lo delega en la estrategia
-    producir(h) { return this.estrategia.producir(this, h); }
-    consumir(h) { return this.estrategia.consumir(this, h); }
+    async producir(h) { await this.estrategia.producir(this, h); this.comprobarDescuadre(); }
+    async consumir(h) { await this.estrategia.consumir(this, h); this.comprobarDescuadre(); }
+    // El primer descuadre de cada recurso se apunta en la bitácora
+    comprobarDescuadre() {
+      if (this.hayDescuadre() && !this.descuadreAvisado) {
+        this.descuadreAvisado = true;
+        bitacora.registrar('ERROR', `Descuadre en ${this.nombre}`);
+      }
+    }
 
     // Para las estrategias
     hayHueco() { return !this.controlStock || this.stock < this.maximo; }
@@ -131,16 +139,17 @@
     fueraDeLimites() { return this.stock < this.minimo || this.stock > this.maximo; }
   }
 
-  /* ─── Producer y Consumer ─── */
-  class Hilo {
-    constructor(tipo, nombre, recursos, objetivo, tMin, tMax) {
-      this.tipo = tipo; this.nombre = nombre; this.recursos = recursos;
+  /* ─── Trabajador, Producer y Consumer (patrón Template Method, model/hilos/) ─── */
+  class Trabajador {
+    constructor(nombre, recursos, objetivo, tMin, tMax) {
+      this.nombre = nombre; this.recursos = recursos;
       this.objetivo = objetivo; this.tMin = tMin; this.tMax = tMax;
       this.contador = 0; this.pausado = false; this.estadoHilo = 'TRABAJANDO';
       this.interrumpido = false; this.despertar = null;
     }
     start() { this.promesa = this.run(); return this; }
     interrupt() { this.interrumpido = true; if (this.despertar) this.despertar(); }
+    // El método plantilla: los pasos de cada vuelta, iguales para todos
     async run() {
       try {
         while (this.contador < this.objetivo) {
@@ -149,52 +158,123 @@
           await sleep(azar(this.tMin, this.tMax), this);
           this.estadoHilo = 'ESPERANDO';
           const elegido = this.recursos[Math.floor(Math.random() * this.recursos.length)];
-          this.tipo === 'P' ? await elegido.producir(this) : await elegido.consumir(this);
+          await this.actuar(elegido, this);      // el paso que cambia
           this.contador++;
         }
         this.estadoHilo = 'ACABADO';
+        bitacora.registrar('OK', `${this.nombre} ha acabado`);
       } catch (e) {
         if (!(e instanceof Interrupcion)) console.error(e);
         this.estadoHilo = 'ACABADO';
       }
     }
   }
+  class Producer extends Trabajador {
+    get tipo() { return 'P'; }
+    actuar(r, h) { return r.producir(h); }
+  }
+  class Consumer extends Trabajador {
+    get tipo() { return 'C'; }
+    actuar(r, h) { return r.consumir(h); }
+  }
+
+  /* ─── Bitácora y cronómetro (model/Bitacora.java, Reloj) ─── */
+  const reloj = {
+    acumuladoMs: 0, inicioTramo: 0,
+    getTiempoMs() {
+      return estado.tipo === 'EN_MARCHA' ? this.acumuladoMs + (Date.now() - this.inicioTramo) : this.acumuladoMs;
+    },
+    abrirTramo() { this.inicioTramo = Date.now(); },
+    cerrarTramo() { if (estado.tipo === 'EN_MARCHA') this.acumuladoMs += Date.now() - this.inicioTramo; },
+  };
+  const bitacora = {
+    sucesos: [],
+    registrar(tipo, texto) { this.sucesos.push({ tiempoMs: reloj.getTiempoMs(), tipo, texto }); },
+    limpiar() { this.sucesos = []; },
+  };
+
+  /* ─── Estados de la simulación (patrón State, model/estados/) ─── */
+  // Cada orden la decide el estado actual; las que no tocan no hacen nada.
+  const Reposo = (tipo) => ({          // PARADO, DETENIDO o FINALIZADO: solo se puede iniciar
+    tipo,
+    iniciar(cfg) { arrancar(cfg); },
+    pausar() {},
+    detener() {},
+  });
+  const EnMarcha = () => ({
+    tipo: 'EN_MARCHA',
+    iniciar() {},
+    pausar() { congelar(); },
+    detener() { return parar(); },
+  });
+  const EnPausa = () => ({
+    tipo: 'EN_PAUSA',
+    iniciar() { continuar(); },        // iniciar en pausa = reanudar
+    pausar() {},
+    detener() { return parar(); },
+  });
 
   /* ─── Model ─── */
-  let estado = 'PARADO';
+  let estado = Reposo('PARADO');
   let recursos = [], productores = [], consumidores = [];
   let simulacion = 0;
 
-  function iniciar(cfg) {
-    estado = 'EN_MARCHA';
+  function arrancar(cfg) {
+    bitacora.limpiar();
+    reloj.acumuladoMs = 0; reloj.abrirTramo();
+    bitacora.registrar('INFO', 'Simulación iniciada');
+    estado = EnMarcha();
     recursos = []; productores = []; consumidores = [];
     const estrategia = crearEstrategia(cfg);
     for (let i = 0; i < cfg.numRecursos; i++) recursos.push(new Resource(`R${i + 1}`, cfg, estrategia));
     for (let i = 0; i < cfg.numProductores; i++) {
       const objetivo = cfg.producirIlimitado ? Infinity : azar(cfg.producirMin, cfg.producirMax);
       const mios = cfg.productoresFijos ? [recursos[i % cfg.numRecursos]] : recursos;
-      productores.push(new Hilo('P', `Productor-${i + 1}`, mios, objetivo, cfg.tiempoProducirMin, cfg.tiempoProducirMax).start());
+      productores.push(new Producer(`Productor-${i + 1}`, mios, objetivo, cfg.tiempoProducirMin, cfg.tiempoProducirMax).start());
     }
     for (let i = 0; i < cfg.numConsumidores; i++) {
       const objetivo = cfg.consumirIlimitado ? Infinity : azar(cfg.consumirMin, cfg.consumirMax);
       const mios = cfg.consumidoresFijos ? [recursos[i % cfg.numRecursos]] : recursos;
-      consumidores.push(new Hilo('C', `Consumidor-${i + 1}`, mios, objetivo, cfg.tiempoConsumirMin, cfg.tiempoConsumirMax).start());
+      consumidores.push(new Consumer(`Consumidor-${i + 1}`, mios, objetivo, cfg.tiempoConsumirMin, cfg.tiempoConsumirMax).start());
     }
     // Watcher: join() de todos y, si nadie lo ha detenido, FINALIZADO
     const miSimulacion = ++simulacion;
     Promise.all(hilos().map((h) => h.promesa)).then(() => {
       // (el id evita que el vigilante de una simulación vieja toque la nueva)
-      if (miSimulacion === simulacion && estado !== 'DETENIDO') estado = 'FINALIZADO';
+      if (miSimulacion === simulacion && estado.tipo !== 'DETENIDO') {
+        reloj.cerrarTramo();
+        estado = Reposo('FINALIZADO');
+        bitacora.registrar('OK', 'Simulación finalizada');
+      }
     });
     log(`iniciar · ${cfg.numProductores} productores, ${cfg.numConsumidores} consumidores, ${cfg.numRecursos} recursos · ${cfg.sincronizado ? (cfg.modoEspera === 'SLEEP' ? 'sleep' : 'wait/notifyAll') : 'SIN sincronizar'}`, 'l-in');
+    setAjustesEditables(false);
+    cfgActual = cfg;
+    construirDetalle();
   }
   const hilos = () => productores.concat(consumidores);
-  function pausar() { estado = 'EN_PAUSA'; hilos().forEach((h) => { h.pausado = true; }); }
-  function reanudar() { estado = 'EN_MARCHA'; hilos().forEach((h) => { h.pausado = false; }); }
-  async function detener() {
-    estado = 'DETENIDO';                                  // antes de interrumpir: el Watcher lo respeta
+  function congelar() {
+    reloj.cerrarTramo();
+    estado = EnPausa();
+    bitacora.registrar('INFO', 'Pausa');
+    hilos().forEach((h) => { h.pausado = true; });
+    log('pausar: cada hilo ve el "cartel" al empezar su siguiente vuelta', 'l-dim');
+  }
+  function continuar() {
+    reloj.abrirTramo();
+    estado = EnMarcha();
+    bitacora.registrar('INFO', 'Reanudada');
+    hilos().forEach((h) => { h.pausado = false; });
+    log('reanudar', 'l-ok');
+  }
+  async function parar() {
+    reloj.cerrarTramo();
+    estado = Reposo('DETENIDO');                          // antes de interrumpir: el Watcher lo respeta
+    bitacora.registrar('AVISO', 'Simulación detenida');
+    log('detener: interrupt() a todos y después join()', 'l-dim');
     hilos().forEach((h) => h.interrupt());                // primero se avisa a todos…
     await Promise.all(hilos().map((h) => h.promesa));     // …y después join() de cada uno
+    log('todos los hilos han terminado · DETENIDO', 'l-ok');
   }
 
   /* ─── ControlPanel → Config ─── */
@@ -253,21 +333,12 @@
     const cfg = getConfig();
     const e = validar(cfg);
     if (e) return mostrarError(e);
-    if (estado === 'EN_PAUSA') { reanudar(); log('reanudar', 'l-ok'); }
-    else if (estado !== 'EN_MARCHA') {
-      iniciar(cfg);
-      setAjustesEditables(false);
-      cfgActual = cfg;
-      construirDetalle();
-    }
+    estado.iniciar(cfg);                       // según el estado: inicia, reanuda o nada
   });
-  $('#pc-pausar').addEventListener('click', () => { if (estado === 'EN_MARCHA') { pausar(); log('pausar: cada hilo ve el "cartel" al empezar su siguiente vuelta', 'l-dim'); } });
+  $('#pc-pausar').addEventListener('click', () => { estado.pausar(); });
   $('#pc-detener').addEventListener('click', async () => {
-    if (estado !== 'EN_MARCHA' && estado !== 'EN_PAUSA') return;
-    log('detener: interrupt() a todos y después join()', 'l-dim');
-    await detener();
-    setAjustesEditables(true);
-    log('todos los hilos han terminado · DETENIDO', 'l-ok');
+    const fin = estado.detener();
+    if (fin) { await fin; setAjustesEditables(true); }
   });
 
   /* ─── Escenarios: las pruebas de la documentación ─── */
@@ -346,8 +417,10 @@
   };
 
   function pintar() {
-    $('#pc-estado').textContent = NOMBRE_ESTADO[estado];
-    $('#pc-estado').dataset.estado = estado;
+    $('#pc-estado').textContent = NOMBRE_ESTADO[estado.tipo];
+    $('#pc-estado').dataset.estado = estado.tipo;
+    const seg = Math.floor(reloj.getTiempoMs() / 1000);
+    $('#pc-tiempo').textContent = mmss(seg);
     const stock = recursos.reduce((a, r) => a + r.stock, 0);
     const prod = productores.reduce((a, h) => a + h.contador, 0);
     const cons = consumidores.reduce((a, h) => a + h.contador, 0);
@@ -357,14 +430,14 @@
     const perdidas = recursos.reduce((a, r) => a + Math.abs(r.stock - r.getStockEsperado()), 0);
     $('#pc-perdidas').textContent = perdidas;
     $('#pc-perdidas').closest('div').classList.toggle('bad', perdidas > 0);
-    $('#pc-btn-iniciar-txt').textContent = estado === 'EN_PAUSA' ? 'Reanudar' : 'Iniciar';
+    $('#pc-btn-iniciar-txt').textContent = estado.tipo === 'EN_PAUSA' ? 'Reanudar' : 'Iniciar';
 
     const cs = getComputedStyle(raiz);
     const cMain = cs.getPropertyValue('--c').trim(), cEsp = cs.getPropertyValue('--muted').trim();
     recursos.forEach((r, i) => {
       const card = cajaRec.children[i];
       if (!card) return;
-      if (estado === 'EN_MARCHA' || r.historia.length === 0) {
+      if (estado.tipo === 'EN_MARCHA' || r.historia.length === 0) {
         r.historia.push([r.stock, r.getStockEsperado()]);
         if (r.historia.length > 120) r.historia.shift();
       }
@@ -392,10 +465,28 @@
       $('.h-n', el).textContent = h.objetivo === Infinity ? h.contador : `${h.contador}/${h.objetivo}`;
       $('.h-est', el).textContent = h.estadoHilo;
     });
-    if (estado === 'FINALIZADO' && !editables) {
+    if (estado.tipo === 'FINALIZADO' && !editables) {
       setAjustesEditables(true);
       log('el Watcher ha visto terminar a todos · FINALIZADO', 'l-ok');
     }
+    pintarBitacora();
+  }
+
+  /* ─── PanelBitacora: solo añade las líneas nuevas ─── */
+  const cajaBitacora = $('#pc-bitacora');
+  const CLASE_SUCESO = { INFO: 'l-in', OK: 'l-ok', AVISO: 'l-out', ERROR: 'l-warn' };
+  const mmss = (seg) => `${String(Math.floor(seg / 60)).padStart(2, '0')}:${String(seg % 60).padStart(2, '0')}`;
+  function pintarBitacora() {
+    const sucesos = bitacora.sucesos;
+    if (sucesos.length < cajaBitacora.children.length) cajaBitacora.innerHTML = '';   // se ha reiniciado
+    if (sucesos.length === cajaBitacora.children.length) return;
+    for (let i = cajaBitacora.children.length; i < sucesos.length; i++) {
+      const s = sucesos[i];
+      const p = document.createElement('p');
+      p.innerHTML = `<span class="l-dim">${mmss(Math.floor(s.tiempoMs / 1000))}</span> <span class="${CLASE_SUCESO[s.tipo]}">${esc(s.texto)}</span>`;
+      cajaBitacora.appendChild(p);
+    }
+    cajaBitacora.scrollTop = cajaBitacora.scrollHeight;
   }
 
   /* ─── Consola ─── */

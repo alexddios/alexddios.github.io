@@ -178,12 +178,14 @@ window.PROYECTOS = [
     ],
     "color": "vio",
     "icono": "ti-arrows-shuffle",
-    "resumen": "Productores y consumidores sobre recursos compartidos con tres modos (patrón Strategy): wait/notifyAll, sleep y sin sincronizar, para ver las condiciones de carrera en directo.",
+    "resumen": "Productores y consumidores sobre recursos compartidos con tres modos: wait/notifyAll, sleep y sin sincronizar, para ver las condiciones de carrera en directo. Con bitácora, cronómetro y los patrones Strategy, Template Method y State.",
     "etiquetas": [
       "Java SE",
       "wait/notifyAll",
-      "volatile",
       "Strategy",
+      "State",
+      "Template Method",
+      "volatile",
       "Swing",
       "MVP"
     ],

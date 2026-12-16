@@ -318,7 +318,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--c); outline-offset:
 .stage-hint[hidden] { display: none; }
 
 /* ─── Productor-consumidor ─── */
-.pc-top { display: grid; grid-template-columns: repeat(5, 1fr); gap: .6rem; margin-bottom: 1rem; }
+.pc-top { display: grid; grid-template-columns: repeat(6, 1fr); gap: .6rem; margin-bottom: 1rem; }
 .pc-top > div { padding: .7rem .85rem; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border); }
 .pc-top dt { font-family: var(--f-mono); font-size: .68rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
 .pc-top dd { margin: .2rem 0 0; font-family: var(--f-display); font-size: 1.35rem; font-weight: 600; }
@@ -343,6 +343,10 @@ input[type="range"]:focus-visible { outline: 2px solid var(--c); outline-offset:
 .bdg-warn { background: color-mix(in srgb, var(--amb) 18%, transparent); color: var(--amb); }
 [data-theme="light"] .bdg-err { color: #9f1239; }
 [data-theme="light"] .bdg-warn { color: #8a3c06; }
+.bdg-info { background: color-mix(in srgb, #7dd3fc 18%, transparent); color: #7dd3fc; }
+.bdg-ok { background: color-mix(in srgb, var(--acc) 18%, transparent); color: var(--acc); }
+[data-theme="light"] .bdg-info { color: #075985; }
+[data-theme="light"] .bdg-ok { color: #0f766e; }
 .res-nums { display: flex; align-items: baseline; gap: .6rem; margin: .35rem 0 .5rem; }
 .res-stock { font-family: var(--f-display); font-size: 1.9rem; font-weight: 700; line-height: 1; }
 .res-esp { font-family: var(--f-mono); font-size: .75rem; color: var(--muted); }
@@ -372,6 +376,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--c); outline-offset:
 .field { display: grid; gap: .25rem; }
 .field > span { font-size: .72rem; color: var(--muted); font-family: var(--f-mono); }
 .num:disabled, .sel:disabled, .seg button:disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 1100px) { .pc-top { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 640px) { .pc-top { grid-template-columns: repeat(2, 1fr); } }
 td .legend { margin-top: 0; display: inline-flex; }
 
