@@ -93,3 +93,7 @@ El resto (las páginas de cada proyecto, las simulaciones, los estilos) sigue si
 ## Código de los proyectos
 
 Cada proyecto tiene su propio repositorio, enlazado en la tabla de arriba, con el código Java, un README y su documentación completa en `docs/`. El repositorio [alexddios/DAM](https://github.com/alexddios/DAM) reúne todo el curso.
+
+## Licencia
+
+El código de la web está bajo licencia [MIT](LICENSE) © 2026 Álex De Dios. Los textos, las imágenes y el currículum no: son míos y no se pueden reutilizar sin permiso. `LICENSE.txt` es la licencia de HTML5 Boilerplate.
