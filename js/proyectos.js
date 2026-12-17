@@ -103,14 +103,16 @@ window.PROYECTOS = [
       "imagen": "/assets/juego/spaceship.png",
       "girar": true
     },
-    "resumen": "Juego en desarrollo. De momento: nave con giro, empuje e inercia que dispara torpedos, y meteoritos que vuelan solos. Faltan las colisiones. Cada objeto se mueve en su propio hilo con física MRUA. Lo que hay ya se puede probar aquí.",
+    "resumen": "Juego en desarrollo: una nave con giro, empuje e inercia en un mundo de 5000 × 5000, con cuatro planetas que la atraen y 300 asteroides que se pueden derribar con torpedos. Cada objeto tiene su hilo y un motor físico intercambiable (Strategy), y otro hilo busca los choques con una rejilla. Ya se puede jugar aquí.",
     "etiquetas": [
       "Java SE",
       "Hilos",
-      "MRUA",
-      "Herencia",
+      "Strategy",
+      "Colisiones",
+      "Gravedad",
       "Command",
-      "MVP"
+      "MVP",
+      "MRUA"
     ],
     "pagina": "proyectos/videojuego.html",
     "repo": "https://github.com/alexddios/vj02-spaceship-game"
