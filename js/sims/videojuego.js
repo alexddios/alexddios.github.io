@@ -5,7 +5,8 @@
      que mide dt y le pide el paso a su motor (patrón Strategy), como DinamicObject.run() / integrar().
    - MotorBasico (MRUA y bordes) y MotorGravedad (además, la atracción de los planetas).
    - Otro "hilo" comprueba los choques cada 16 ms con una rejilla de cuadrantes, como Colisiones y Rejilla.
-   - La vista repinta aparte con requestAnimationFrame, como el hilo de View, con la cámara sobre la nave.
+   - La vista repinta aparte con requestAnimationFrame, como el hilo de View, con la cámara
+     de View: centrada en la nave al empezar o al reaparecer, y con zona muerta.
    - Mundo, planetas, constantes, disparo y protección, igual que config.Mundo, Constantes.java y Modelo.
    ═══════════════════════════════════════════════ */
 (() => {
@@ -232,6 +233,7 @@
     torpedos = [];
     aciertos = choques = 0;
     iniciado = false;
+    camaraColocada = false;       // partida nueva: la cámara vuelve a centrarse en la nave
     // Modelo.crearNave: en el centro del mundo
     nave = new Nave('Nave', ANCHO / 2 - C.SIZE / 2, ALTO / 2 - C.SIZE / 2, 0, 0, C.ANGULO, C.SIZE, motorNave);
     // Presenter.start(): asteroides al azar por todo el mundo
@@ -375,6 +377,13 @@
   let W = 960, H = 540, zoom = 0.6;
   let verFisica = false;
 
+  // Cámara (View): esquina del trozo de mundo que se ve
+  let camX = 0, camY = 0;
+  let camaraColocada = false;
+  // Si la nave se mueve más de esto (en px) entre dos frames, no está volando: ha reaparecido
+  const SALTO_NAVE = 200;
+  let ultimaNaveX = 0, ultimaNaveY = 0;
+
   function medir() {
     const r = stage.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -488,11 +497,30 @@
     // Modelo.getTorpedos(): quita los que ya han muerto
     torpedos = torpedos.filter((o) => o.running || (!enMarcha && !o.muerto && !o.haExpirado()));
 
-    // Cámara: la nave en el centro, sin enseñar lo que hay fuera del mundo
+    // Cámara, como en View.run(): se centra en la nave al empezar (y si salta de golpe al reaparecer);
+    // después tiene una zona muerta y solo se mueve si la nave se acerca a un cuarto de pantalla del borde
     const vw = W / zoom, vh = H / zoom;
     const n = nave.datos;
-    const camX = Math.max(0, Math.min(n.x + nave.size / 2 - vw / 2, ANCHO - vw));
-    const camY = Math.max(0, Math.min(n.y + nave.size / 2 - vh / 2, ALTO - vh));
+    const saltoGrande = camaraColocada
+      && (Math.abs(n.x - ultimaNaveX) > SALTO_NAVE || Math.abs(n.y - ultimaNaveY) > SALTO_NAVE);
+    if (!camaraColocada || saltoGrande) {
+      camX = n.x + nave.size / 2 - vw / 2;
+      camY = n.y + nave.size / 2 - vh / 2;
+      camaraColocada = true;
+    }
+    ultimaNaveX = n.x;
+    ultimaNaveY = n.y;
+
+    const margenX = vw / 4;
+    if (n.x < camX + margenX) camX = n.x - margenX;
+    if (n.x + nave.size > camX + vw - margenX) camX = n.x + nave.size - vw + margenX;
+    const margenY = vh / 4;
+    if (n.y < camY + margenY) camY = n.y - margenY;
+    if (n.y + nave.size > camY + vh - margenY) camY = n.y + nave.size - vh + margenY;
+
+    // Sin enseñar lo que hay fuera del mundo
+    camX = Math.max(0, Math.min(camX, ANCHO - vw));
+    camY = Math.max(0, Math.min(camY, ALTO - vh));
 
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, W, H);

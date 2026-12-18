@@ -99,7 +99,7 @@
     <div>
       <div class="sim-stage" id="game-stage" style="aspect-ratio: 16 / 9;">
         <canvas id="game" tabindex="0" aria-label="Juego de naves. Flechas o A, D, W para moverse y espacio para disparar."></canvas>
-        <span class="stage-badge">mundo de 5000 × 5000 · la cámara sigue a la nave</span>
+        <span class="stage-badge">mundo de 5000 × 5000 · la cámara sigue a la nave con zona muerta</span>
         <div class="stage-overlay" id="game-overlay">
           <div>
             <p id="game-overlay-text">Pulsa jugar para empezar</p>
@@ -217,7 +217,7 @@
         <tbody>
           <tr><td>Giro, empuje e inercia con MRUA</td><td>Puntuación y vidas</td></tr>
           <tr><td>Motores físicos intercambiables (patrón <strong>Strategy</strong>)</td><td>Final de partida y reinicio</td></tr>
-          <tr><td>Mundo de 5000 × 5000, cámara que sigue a la nave y fondo de estrellas</td><td>Choque con los planetas (ahora se atraviesan)</td></tr>
+          <tr><td>Mundo de 5000 × 5000, cámara con zona muerta que sigue a la nave y fondo de estrellas</td><td>Choque con los planetas (ahora se atraviesan)</td></tr>
           <tr><td>Cuatro planetas con gravedad</td><td>Sonido y más tipos de enemigos</td></tr>
           <tr><td>300 asteroides con tamaño, velocidad y giro al azar</td><td>Que los asteroides choquen entre sí</td></tr>
           <tr><td>Torpedos con vida limitada, cadencia mínima y que desaparecen en el borde</td><td></td></tr>
@@ -505,7 +505,7 @@ public void comprobarColisiones() {
         <tbody>
           <tr><td><code>dinamic-object</code></td><td>uno por objeto: la nave, 300 asteroides y los torpedos</td><td>Cada 16 ms aplica el recado de <code>reaparecer()</code> o llama a <code>integrar()</code>, y comprueba si ha expirado. El de un torpedo termina al acabarse su vida, al salir del mundo o al chocar.</td></tr>
           <tr><td><code>colisiones</code></td><td>1 (daemon)</td><td>Cada 16 ms reparte los asteroides en la rejilla y comprueba los choques.</td></tr>
-          <tr><td><code>videojuego-view</code></td><td>1 (daemon)</td><td>Cada 16 ms pide al presentador los DTO de planetas, torpedos, asteroides y nave, coloca la cámara y se los pasa al lienzo.</td></tr>
+          <tr><td><code>videojuego-view</code></td><td>1 (daemon)</td><td>Cada 16 ms pide al presentador los DTO de planetas, torpedos, asteroides y nave, mueve la cámara (con su zona muerta) y se los pasa al lienzo.</td></tr>
           <tr><td>EDT (Swing)</td><td>1</td><td>Atiende el teclado y pinta el <code>Canvas</code>.</td></tr>
         </tbody>
       </table></div>
@@ -594,12 +594,35 @@ public void keyPressed(KeyEvent e) {
 
       <h2 id="pintado">El pintado</h2>
       <p>
-        El mundo es mucho mayor que la ventana, así que la vista enseña solo un trozo: la <strong>cámara</strong> se centra en la nave y se para en los bordes del mapa
-        para no enseñar lo que hay fuera. El lienzo (<code>ViewPanel</code>, un <code>Canvas</code>) recibe la cámara y una lista de <code>Sprite</code> ya preparada:
+        El mundo es mucho mayor que la ventana, así que la vista enseña solo un trozo, y la <strong>cámara</strong> decide cuál. Al empezar se centra en la nave.
+        Después tiene una <strong>zona muerta</strong>: mientras la nave vuela por el centro de la pantalla la cámara no se mueve, y solo la sigue cuando se acerca
+        a menos de un cuarto de pantalla de un borde. Si la nave se mueve más de 200 px entre dos frames no está volando, ha reaparecido (al chocar o al dar la vuelta
+        al mundo), así que la cámara vuelve a centrarse en ella. Al final se para en los bordes del mapa para no enseñar lo que hay fuera.
+        El lienzo (<code>ViewPanel</code>, un <code>Canvas</code>) recibe la cámara y una lista de <code>Sprite</code> ya preparada:
       </p>
 <pre data-lang="java" data-file="view/View.java · run()">
-int camaraX = nave.x() + nave.size() / 2 - viewer.getWidth() / 2;    // la nave en el centro
-int camaraY = nave.y() + nave.size() / 2 - viewer.getHeight() / 2;
+// Si es el primer frame o la nave salta de golpe (al reaparecer), centramos la cámara en ella
+boolean saltoGrande = camaraColocada
+        &amp;&amp; (Math.abs(nave.x() - ultimaNaveX) &gt; SALTO_NAVE
+            || Math.abs(nave.y() - ultimaNaveY) &gt; SALTO_NAVE);
+if (!camaraColocada || saltoGrande) {
+    camaraX = nave.x() + nave.size() / 2 - viewer.getWidth() / 2;
+    camaraY = nave.y() + nave.size() / 2 - viewer.getHeight() / 2;
+    camaraColocada = true;
+}
+ultimaNaveX = nave.x();
+ultimaNaveY = nave.y();
+
+// Zona muerta: la cámara solo se mueve si la nave se acerca a un cuarto de pantalla del borde
+int margenX = viewer.getWidth() / 4;
+if (nave.x() &lt; camaraX + margenX) {
+    camaraX = nave.x() - margenX;
+}
+if (nave.x() + nave.size() &gt; camaraX + viewer.getWidth() - margenX) {
+    camaraX = nave.x() + nave.size() - viewer.getWidth() + margenX;
+}
+// … y lo mismo en y con margenY = viewer.getHeight() / 4
+
 camaraX = Math.max(0, Math.min(camaraX, anchoMundo - viewer.getWidth()));   // sin salirse del mapa
 camaraY = Math.max(0, Math.min(camaraY, altoMundo - viewer.getHeight()));
 viewer.setCamara(camaraX, camaraY);
@@ -640,6 +663,7 @@ for (Sprite s : actuales) {
           <tr><td><code>Mundo.ANCHO</code>, <code>Mundo.ALTO</code></td><td>5000 px</td><td>Tamaño del mundo</td></tr>
           <tr><td><code>Mundo.ESCALA_GRAVEDAD</code></td><td>15</td><td>px/s² por cada m/s² de gravedad real</td></tr>
           <tr><td><code>Modelo.PROTECCION</code></td><td>3 s</td><td>Protección al empezar y después de cada choque de la nave</td></tr>
+          <tr><td><code>View.SALTO_NAVE</code></td><td>200 px</td><td>Si la nave se mueve más entre dos frames, ha reaparecido y la cámara se centra en ella</td></tr>
         </tbody>
       </table></div>
 
