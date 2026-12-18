@@ -1,0 +1,9 @@
+# Archivos de trabajo de la SF
+.sf/estado.json
+.sf/peticiones.json
+.sf/peticiones.lock
+.sf/historial.jsonl
+.sf/copias/
+.sf/subagentes.json
+.claude/worktrees/
+sf/decisiones/*.html

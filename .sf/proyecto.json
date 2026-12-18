@@ -1,0 +1,13 @@
+{
+  "sf": "2.1.0",
+  "proyecto": "Portfolio de Álex De Dios",
+  "descripcion": "Portfolio de Álex De Dios, con sus proyectos de DAM y simulaciones en el navegador",
+  "color": "red",
+  "metodologia": false,
+  "idioma": "es",
+  "commits": "propio",
+  "remoto": "origin",
+  "rama_main": "main",
+  "manifiesto": null,
+  "coautor": "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+}
