@@ -95,7 +95,7 @@ El resto (las páginas de cada proyecto, las simulaciones, los estilos) sigue si
 - `main` es lo publicado: GitHub Pages sirve la web desde ella.
 - `develop` es donde junto el trabajo terminado.
 - Cada tarea la hago en su propia rama `feature/NN-nombre`, que sale de `develop`. Cuando está probada, entra en `develop` como un solo commit (squash).
-- Publicar es pasar `develop` a `main` con un tag `vX.Y.Z`. Todavía no he publicado ninguna versión con tag.
+- Publicar es pasar `develop` a `main` con un tag `vX.Y.Z`.
 
 En resumen: `feature/NN-nombre` → `develop` → `main` (publicado).
 
