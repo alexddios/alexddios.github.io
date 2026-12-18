@@ -29,7 +29,7 @@ Además:
 
 ## Cómo está hecho
 
-HTML, CSS y JavaScript sin frameworks. Lo que hay en el repositorio es lo que se publica; lo único que se genera es la parte de la portada y de `js/proyectos.js` que sale de `data/` (ver [Editar el contenido](#editar-el-contenido-pages-cms)).
+HTML, CSS y JavaScript sin frameworks. Lo que hay en `main` es lo que se publica; lo único que se genera es la parte de la portada y de `js/proyectos.js` que sale de `data/` (ver [Editar el contenido](#editar-el-contenido-pages-cms)).
 
 ```
 index.html              portada
@@ -80,7 +80,7 @@ Los proyectos y los textos de la portada (disponibilidad, Sobre mí, Stack, Tray
 
 Al guardar, Pages CMS hace un commit en `main` con el JSON de `data/`. La Action **Generar contenido** ejecuta `herramientas/generar.py`, que reescribe `js/proyectos.js` y las partes de `index.html` que están entre las marcas `<!-- datos:… -->` y `<!-- /datos:… -->`, sube el resultado, y ese commit vuelve a publicar la web. En uno o dos minutos se ve el cambio.
 
-Sin el panel también vale: editar `data/*.json` y ejecutar `python3 herramientas/generar.py` (o subirlo y que lo haga la Action). **No hay que editar a mano** `js/proyectos.js` ni lo que hay entre las marcas de `index.html`, porque se sobrescribe.
+Sin el panel también vale: editar `data/*.json` y ejecutar `python3 herramientas/generar.py` (o subirlo hasta `main` y que lo haga la Action). **No hay que editar a mano** `js/proyectos.js` ni lo que hay entre las marcas de `index.html`, porque se sobrescribe.
 
 El resto (las páginas de cada proyecto, las simulaciones, los estilos) sigue siendo HTML, CSS y JS normales.
 
@@ -89,6 +89,19 @@ El resto (las páginas de cada proyecto, las simulaciones, los estilos) sigue si
 1. Añadir su tarjeta en el panel (**Proyectos**) o en `data/proyectos.json`. Si todavía no tiene página, deja «Página del proyecto» vacía y la tarjeta llevará al repositorio.
 2. Copiar una página de `proyectos/` y cambiar `data-id`, `data-color`, los textos y la simulación.
 3. Añadir la página a `sitemap.xml`.
+
+## Cómo trabajo con ramas
+
+- `main` es lo publicado: GitHub Pages sirve la web desde ella.
+- `develop` es donde junto el trabajo terminado.
+- Cada tarea la hago en su propia rama `feature/NN-nombre`, que sale de `develop`. Cuando está probada, entra en `develop` como un solo commit (squash).
+- Publicar es pasar `develop` a `main` con un tag `vX.Y.Z`. Todavía no he publicado ninguna versión con tag.
+
+En resumen: `feature/NN-nombre` → `develop` → `main` (publicado).
+
+Los commits de las tareas los hace Claude Code; yo pruebo y doy el OK antes de cerrar o publicar.
+
+Hay una excepción: [Pages CMS](#editar-el-contenido-pages-cms) y la Action **Generar contenido** hacen commits directamente en `main`. Antes de publicar tengo que traer esos commits a `develop` con `git merge main`, estando en `develop`.
 
 ## Código de los proyectos
 
