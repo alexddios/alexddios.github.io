@@ -28,7 +28,7 @@
     },
     {
       "clave": "aprendiendo ahora",
-      "valor": "<span class=\"chip\">React</span>",
+      "valor": "<span class=\"chip\">React</span> <span class=\"chip\">React Native</span>",
       "ancho": true
     }
   ],
